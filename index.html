@@ -19,25 +19,25 @@ header{background:var(--green);color:white;padding:calc(18px + env(safe-area-ins
 main{max-width:760px;margin:0 auto;padding:18px 15px 26px}.tab{display:none}.tab.active{display:block}
 h2{font-size:22px;letter-spacing:-.5px;margin:8px 0 5px}.sub{color:var(--muted);font-size:13px;margin:0 0 17px;line-height:1.45}
 .card{background:var(--white);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 2px 8px #1a352008}
-.card h3{margin:0 0 12px;font-size:15px}.player-row{display:grid;grid-template-columns:1fr 104px;gap:12px;align-items:end;padding:12px 0;border-top:1px solid var(--line)}.player-row:first-of-type{border-top:0}
+.card h3{margin:0 0 12px;font-size:15px}.player-row{display:grid;grid-template-columns:minmax(0,1fr) 164px;gap:12px;align-items:end;padding:12px 0;border-top:1px solid var(--line)}.player-row:first-of-type{border-top:0}
 label{display:block;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:6px;letter-spacing:.3px;text-transform:uppercase}
 input,select{width:100%;min-height:43px;border:1px solid #dce3da;border-radius:11px;background:#fbfcfa;padding:9px 11px;font:inherit;color:var(--ink);font-size:16px;outline:none}
 input:focus,select:focus{border-color:var(--green2);box-shadow:0 0 0 3px #1e60451a}
 .stepper{display:grid;grid-template-columns:40px minmax(0,1fr) 40px;gap:5px;align-items:center}
 .stepper button{min-height:43px;padding:5px;background:#edf2ec;color:var(--green);font-size:22px;line-height:1;border-radius:11px}
 .stepper output{display:grid;place-items:center;min-height:43px;border:1px solid #dce3da;border-radius:11px;background:#fbfcfa;font-size:17px;font-weight:750;font-variant-numeric:tabular-nums}
-.hole-setup .stepper{grid-template-columns:30px minmax(0,1fr) 30px;gap:4px}
-.hole-setup .stepper button{min-height:38px;padding:4px;font-size:19px}
-.hole-setup .stepper output{min-height:38px;font-size:15px}
+.hole-setup .stepper{grid-template-columns:44px minmax(36px,1fr) 44px;gap:6px}
+.hole-setup .stepper button{min-height:44px;padding:5px;font-size:21px}
+.hole-setup .stepper output{min-height:44px;font-size:17px}
 button{border:0;border-radius:12px;background:var(--green);color:white;font-size:15px;font-weight:700;padding:13px 16px;min-height:45px;cursor:pointer}
 button.secondary{background:#edf2ec;color:var(--green)}button.danger{background:#fff0ed;color:var(--red)}button.small{min-height:36px;padding:8px 11px;font-size:13px}
 button:active{transform:scale(.985)}
 .btnrow{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.btnrow button{flex:1}
-.hole-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
-.hole-setup{border:1px solid var(--line);border-radius:13px;padding:10px;background:#fcfdfa}
-.hole-setup strong{font-size:13px;display:block;margin-bottom:8px}
-.hole-setup .twins{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.hole-setup label{font-size:9px;margin-bottom:4px}
+.hole-grid{display:grid;grid-template-columns:1fr;gap:10px}
+.hole-setup{border:1px solid var(--line);border-radius:13px;padding:14px;background:#fcfdfa}
+.hole-setup strong{font-size:15px;display:block;margin-bottom:10px}
+.hole-setup .twins{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hole-setup label{font-size:11px;margin-bottom:6px}
 .hole-setup input{min-height:38px;padding:7px;text-align:center;font-size:15px}
 .hole-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .pill{background:#edf3ec;color:var(--green);border-radius:99px;padding:6px 10px;font-size:12px;font-weight:700;white-space:nowrap}
