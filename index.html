@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#123c2c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Golf Three">
+<meta name="description" content="A simple three-player golf points game.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Golf Three</title>
+<style>
+:root{--green:#123c2c;--green2:#1e6045;--lime:#d8edb5;--cream:#f5f5ef;--ink:#17231d;--muted:#69766e;--line:#e2e7df;--white:#fff;--gold:#c69a35;--red:#a83d36}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:calc(82px + env(safe-area-inset-bottom))}
+header{background:var(--green);color:white;padding:calc(18px + env(safe-area-inset-top)) 20px 20px;position:sticky;top:0;z-index:5;box-shadow:0 3px 14px #10291c22}
+.brand{display:flex;align-items:center;gap:11px}.logo{width:42px;height:42px;border-radius:14px;background:#ffffff18;display:grid;place-items:center;font-size:23px}.brand h1{font-size:21px;margin:0;letter-spacing:-.5px}.brand p{margin:3px 0 0;color:#c6d8cc;font-size:12px}
+main{max-width:760px;margin:0 auto;padding:18px 15px 26px}.tab{display:none}.tab.active{display:block}
+h2{font-size:22px;letter-spacing:-.5px;margin:8px 0 5px}.sub{color:var(--muted);font-size:13px;margin:0 0 17px;line-height:1.45}
+.card{background:var(--white);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 2px 8px #1a352008}
+.card h3{margin:0 0 12px;font-size:15px}.player-row{display:grid;grid-template-columns:1fr 104px;gap:12px;align-items:end;padding:12px 0;border-top:1px solid var(--line)}.player-row:first-of-type{border-top:0}
+label{display:block;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:6px;letter-spacing:.3px;text-transform:uppercase}
+input,select{width:100%;min-height:43px;border:1px solid #dce3da;border-radius:11px;background:#fbfcfa;padding:9px 11px;font:inherit;color:var(--ink);font-size:16px;outline:none}
+input:focus,select:focus{border-color:var(--green2);box-shadow:0 0 0 3px #1e60451a}
+button{border:0;border-radius:12px;background:var(--green);color:white;font-size:15px;font-weight:700;padding:13px 16px;min-height:45px;cursor:pointer}
+button.secondary{background:#edf2ec;color:var(--green)}button.danger{background:#fff0ed;color:var(--red)}button.small{min-height:36px;padding:8px 11px;font-size:13px}
+button:active{transform:scale(.985)}
+.btnrow{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.btnrow button{flex:1}
+.hole-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.hole-setup{border:1px solid var(--line);border-radius:13px;padding:10px;background:#fcfdfa}
+.hole-setup strong{font-size:13px;display:block;margin-bottom:8px}
+.hole-setup .twins{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.hole-setup label{font-size:9px;margin-bottom:4px}
+.hole-setup input{min-height:38px;padding:7px;text-align:center;font-size:15px}
+.hole-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pill{background:#edf3ec;color:var(--green);border-radius:99px;padding:6px 10px;font-size:12px;font-weight:700;white-space:nowrap}
+.hole-nav{display:flex;align-items:center;justify-content:space-between;margin:14px 0}
+.hole-nav button{width:44px;padding:8px;font-size:20px}
+.hole-nav strong{font-size:19px}
+.score-row{display:grid;grid-template-columns:minmax(0,1fr) 74px 74px;gap:8px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.score-row:first-of-type{border-top:0}.score-name{font-weight:700;font-size:14px}.score-meta{font-size:11px;color:var(--muted);margin-top:3px}.score-row input{text-align:center;padding:7px 4px}
+.net{text-align:center;font-size:17px;font-weight:800;color:var(--green2)}.colhead{font-size:10px;color:var(--muted);text-align:center;text-transform:uppercase;font-weight:700}
+.pointsline{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:12px;margin-top:7px;font-size:12px;font-weight:700}
+.pointsline span{background:#f0f5ee;padding:7px 9px;border-radius:9px}
+.progress{height:8px;background:#e7ece5;border-radius:99px;overflow:hidden;margin:10px 0}.progress>div{height:100%;background:var(--green2);border-radius:99px}
+.leader{display:flex;align-items:center;gap:12px;padding:13px 0;border-top:1px solid var(--line)}.leader:first-child{border-top:0}
+.rank{width:32px;height:32px;border-radius:11px;background:#eef2ec;display:grid;place-items:center;font-weight:800;color:var(--green)}
+.leader:first-child .rank{background:#fff4d8;color:#926c16}.leader-info{flex:1}.leader-name{font-weight:750}.leader-handicap{font-size:11px;color:var(--muted);margin-top:3px}.total{font-size:22px;font-weight:850;color:var(--green);font-variant-numeric:tabular-nums}.total small{font-size:10px;color:var(--muted);font-weight:600}
+.scorecard{width:100%;border-collapse:collapse;font-size:12px}.scorecard th,.scorecard td{padding:9px 5px;text-align:center;border-bottom:1px solid var(--line)}.scorecard th{color:var(--muted);font-size:10px;text-transform:uppercase}.scorecard td:first-child,.scorecard th:first-child{text-align:left}.scorecard .bold{font-weight:800;color:var(--green)}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:8px 8px calc(8px + env(safe-area-inset-bottom));z-index:10}
+.navbtn{background:transparent;color:#7a867d;border-radius:12px;padding:7px 3px;min-height:52px;font-size:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.navbtn .ico{font-size:19px}.navbtn.active{color:var(--green);background:#eef4ec}
+.notice{font-size:12px;color:var(--muted);line-height:1.5}.empty{padding:18px;text-align:center;color:var(--muted);font-size:13px}
+.toast{position:fixed;left:50%;bottom:95px;transform:translateX(-50%);background:#17231d;color:white;padding:10px 15px;border-radius:99px;font-size:13px;opacity:0;pointer-events:none;transition:.2s;z-index:20}.toast.show{opacity:1}
+@media(min-width:600px){.hole-grid{grid-template-columns:repeat(6,1fr)}.score-row{grid-template-columns:minmax(0,1fr) 90px 90px}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="logo">⛳</div><div><h1>Golf Three</h1><p>Three players · 18 holes · one winner</p></div></div></header>
+<main>
+<section id="players" class="tab active">
+<h2>Players</h2><p class="sub">Add the three players and their playing handicaps.</p>
+<div class="card"><h3>Player details</h3><div id="playersForm"></div></div>
+<div class="card"><p class="notice">Handicaps are entered as whole-number playing handicaps. Strokes are allocated using each hole's stroke index.</p></div>
+</section>
+<section id="course" class="tab">
+<h2>Course setup</h2><p class="sub">Enter the par and stroke index shown on your course scorecard.</p>
+<div class="card"><div class="hole-head"><h3>18-hole scorecard</h3><span class="pill" id="parTotal">Par 72</span></div><div class="hole-grid" id="courseGrid"></div></div>
+<div class="card"><p class="notice">Stroke index 1 is the hardest hole and 18 is the easiest. Enter each hole's actual stroke index. Each index should be used once.</p></div>
+</section>
+<section id="scoring" class="tab">
+<h2>Enter scores</h2><p class="sub">Enter gross scores. Net scores and points are worked out automatically.</p>
+<div class="card">
+<div class="hole-nav"><button class="secondary" id="prevHole" aria-label="Previous hole">‹</button><div style="text-align:center"><strong id="holeTitle">Hole 1</strong><div class="notice" id="holeInfo">Par 4 · Stroke index 1</div></div><button class="secondary" id="nextHole" aria-label="Next hole">›</button></div>
+<div class="progress"><div id="holeProgress" style="width:0%"></div></div>
+<div class="colhead" style="display:grid;grid-template-columns:minmax(0,1fr) 74px 74px;gap:8px"><span></span><span>Gross</span><span>Net</span></div>
+<div id="scoreInputs"></div><div id="holePoints" class="pointsline"></div>
+<div class="btnrow"><button class="secondary" id="prevHole2">Previous</button><button id="nextHole2">Next hole</button></div>
+</div>
+</section>
+<section id="leaderboard" class="tab">
+<h2>Leaderboard</h2><p class="sub">Live points table. A hole counts once all three scores are entered.</p>
+<div class="card"><div class="hole-head"><h3>Current standings</h3><span class="pill" id="completedCount">0 / 18 complete</span></div><div class="progress"><div id="roundProgress" style="width:0%"></div></div><div id="leaders"></div></div>
+<div class="card"><h3>Hole-by-hole points</h3><div style="overflow-x:auto"><table class="scorecard" id="pointsTable"></table></div></div>
+<div class="card"><h3>Round controls</h3><div class="btnrow"><button class="secondary" id="exportBtn">Export results</button><button class="danger" id="clearBtn">Clear scores</button></div><p class="notice" style="margin-top:10px">Your game is saved automatically on this iPhone. Export a copy before clearing scores if you want to keep the results.</p></div>
+</section>
+</main>
+<nav class="bottom">
+<button class="navbtn active" data-tab="players"><span class="ico">👥</span>Players</button>
+<button class="navbtn" data-tab="course"><span class="ico">🚩</span>Course</button>
+<button class="navbtn" data-tab="scoring"><span class="ico">✏️</span>Scoring</button>
+<button class="navbtn" data-tab="leaderboard"><span class="ico">🏆</span>Leaderboard</button>
+</nav>
+<div class="toast" id="toast"></div>
+<script>
+const KEY='golf-three-pwa-v1';
+const defaultState=()=>({players:[{name:'Player 1',handicap:18},{name:'Player 2',handicap:18},{name:'Player 3',handicap:18}],holes:Array.from({length:18},(_,i)=>({par:4,si:i+1,scores:[null,null,null]}))});
+let state=load(), currentHole=0;
+function load(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.players?.length===3&&x.holes?.length===18)return x}catch(e){}return defaultState()}
+function save(){localStorage.setItem(KEY,JSON.stringify(state))}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function playerName(i){return state.players[i].name.trim()||`Player ${i+1}`}
+function strokes(i,h){let hc=Math.max(0,Number(state.players[i].handicap)||0);return Math.floor(hc/18)+(h.si<=hc%18?1:0)}
+function net(i,h){return h.scores[i]==null?null:Number(h.scores[i])-strokes(i,h)}
+function points(h,i){
+ if(!h.scores.every(v=>v!==null&&v!==''))return 0;
+ const ns=[0,1,2].map(p=>net(p,h)), target=ns[i], better=ns.filter(n=>n<target).length, tied=ns.filter(n=>n===target).length;
+ let sum=0;for(let pos=better;pos<better+tied;pos++)sum += [3,2,1][pos]||0;
+ return sum/tied;
+}
+function totals(){return [0,1,2].map(i=>state.holes.reduce((s,h)=>s+points(h,i),0))}
+function done(){return state.holes.filter(h=>h.scores.every(v=>v!==null&&v!=='')).length}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1800)}
+function renderPlayers(){
+ document.getElementById('playersForm').innerHTML=state.players.map((p,i)=>`<div class="player-row"><div><label>Player ${i+1} name</label><input data-player="${i}" data-field="name" value="${esc(p.name)}" placeholder="Enter name" maxlength="24"></div><div><label>Handicap</label><input data-player="${i}" data-field="handicap" type="number" min="0" max="54" step="1" value="${p.handicap}"></div></div>`).join('');
+ document.querySelectorAll('[data-player]').forEach(el=>el.addEventListener('change',()=>{let i=+el.dataset.player,f=el.dataset.field;state.players[i][f]=f==='handicap'?Math.max(0,Math.min(54,Math.round(Number(el.value)||0))):el.value;save();renderAll()}));
+}
+function renderCourse(){
+ document.getElementById('courseGrid').innerHTML=state.holes.map((h,i)=>`<div class="hole-setup"><strong>Hole ${i+1}</strong><div class="twins"><div><label>Par</label><input type="number" min="3" max="6" step="1" data-hole="${i}" data-field="par" value="${h.par}"></div><div><label>Stroke index</label><input type="number" min="1" max="18" step="1" data-hole="${i}" data-field="si" value="${h.si}"></div></div></div>`).join('');
+ document.querySelectorAll('[data-hole]').forEach(el=>el.addEventListener('change',()=>{let i=+el.dataset.hole,f=el.dataset.field,v=Math.round(Number(el.value));state.holes[i][f]=f==='par'?Math.max(3,Math.min(6,v)):Math.max(1,Math.min(18,v));save();renderCourse();renderScoring()}));
+ const total=state.holes.reduce((a,h)=>a+h.par,0);document.getElementById('parTotal').textContent=`Par ${total}`;
+}
+function renderScoring(){
+ const h=state.holes[currentHole];document.getElementById('holeTitle').textContent=`Hole ${currentHole+1}`;document.getElementById('holeInfo').textContent=`Par ${h.par} · Stroke index ${h.si}`;
+ document.getElementById('holeProgress').style.width=`${done()/18*100}%`;
+ document.getElementById('scoreInputs').innerHTML=[0,1,2].map(i=>`<div class="score-row"><div><div class="score-name">${esc(playerName(i))}</div><div class="score-meta">${strokes(i,h)} handicap stroke${strokes(i,h)===1?'':'s'} · Net ${net(i,h)??'—'}</div></div><input aria-label="${esc(playerName(i))} gross score" type="number" inputmode="numeric" min="1" max="15" placeholder="—" data-score="${i}" value="${h.scores[i]??''}"><div class="net">${net(i,h)??'—'}</div></div>`).join('');
+ document.querySelectorAll('[data-score]').forEach(el=>el.addEventListener('change',()=>{let i=+el.dataset.score;let v=el.value.trim();h.scores[i]=v===''?null:Math.max(1,Math.min(15,Math.round(Number(v))));save();renderScoring();renderLeaderboard()}));
+ const line=document.getElementById('holePoints');line.innerHTML=h.scores.every(v=>v!==null&&v!=='')?[0,1,2].map(i=>`<span>${esc(playerName(i))}: ${points(h,i).toFixed(1)} pts</span>`).join(''):'<span>Enter all three scores to award points</span>';
+ document.getElementById('prevHole').disabled=document.getElementById('prevHole2').disabled=currentHole===0;
+ document.getElementById('nextHole').disabled=document.getElementById('nextHole2').disabled=currentHole===17;
+}
+function renderLeaderboard(){
+ let t=totals(), order=[0,1,2].sort((a,b)=>t[b]-t[a]);document.getElementById('completedCount').textContent=`${done()} / 18 complete`;document.getElementById('roundProgress').style.width=`${done()/18*100}%`;
+ document.getElementById('leaders').innerHTML=order.map((i,r)=>`<div class="leader"><div class="rank">${['🥇','🥈','🥉'][r]}</div><div class="leader-info"><div class="leader-name">${esc(playerName(i))}</div><div class="leader-handicap">Handicap ${state.players[i].handicap}</div></div><div class="total">${t[i].toFixed(1)} <small>PTS</small></div></div>`).join('');
+ let header='<thead><tr><th>Hole</th>'+[0,1,2].map(i=>`<th>${esc(playerName(i))}</th>`).join('')+'</tr></thead>';
+ let body='<tbody>'+state.holes.map((h,i)=>`<tr><td>${i+1}</td>${[0,1,2].map(p=>`<td class="bold">${h.scores.every(v=>v!==null&&v!=='')?points(h,p).toFixed(1):'—'}</td>`).join('')}</tr>`).join('')+'</tbody>';
+ document.getElementById('pointsTable').innerHTML=header+body;
+}
+function renderAll(){renderPlayers();renderCourse();renderScoring();renderLeaderboard()}
+function go(tab){document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.id===tab));document.querySelectorAll('.navbtn').forEach(x=>x.classList.toggle('active',x.dataset.tab===tab));if(tab==='scoring')renderScoring();if(tab==='leaderboard')renderLeaderboard();window.scrollTo(0,0)}
+document.querySelectorAll('.navbtn').forEach(b=>b.addEventListener('click',()=>go(b.dataset.tab)));
+function move(d){currentHole=Math.max(0,Math.min(17,currentHole+d));renderScoring()}
+['prevHole','prevHole2'].forEach(id=>document.getElementById(id).addEventListener('click',()=>move(-1)));
+['nextHole','nextHole2'].forEach(id=>document.getElementById(id).addEventListener('click',()=>move(1)));
+document.getElementById('clearBtn').addEventListener('click',()=>{if(confirm('Clear all 18 holes of scores? Player names, handicaps and course details will stay.')){state.holes.forEach(h=>h.scores=[null,null,null]);save();renderAll();toast('Scores cleared')}});
+document.getElementById('exportBtn').addEventListener('click',()=>{
+ const totalsNow=totals();let lines=['Golf Three results','Player,Handicap,Points',...state.players.map((p,i)=>`${JSON.stringify(playerName(i))},${p.handicap},${totalsNow[i].toFixed(1)}`),'','Hole,Par,Stroke Index,'+state.players.map((p,i)=>JSON.stringify(playerName(i))).join(',')];
+ state.holes.forEach((h,i)=>lines.push([i+1,h.par,h.si,...h.scores.map(v=>v??'')].join(',')));
+ const blob=new Blob([lines.join('\n')],{type:'text/csv'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='golf-three-results.csv';a.click();URL.revokeObjectURL(url);toast('Results exported');
+});
+renderAll();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script>
+</body></html>
