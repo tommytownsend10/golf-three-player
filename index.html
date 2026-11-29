@@ -6,259 +6,245 @@
 <meta name="theme-color" content="#123c2c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Golf Three">
-<meta name="description" content="A simple three-player golf points game.">
+<meta name="apple-mobile-web-app-title" content="Golf Life">
+<meta name="description" content="Golf Life — simple golf scoring on one device.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Golf Three</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<title>Golf Life</title>
 <style>
 :root{--green:#123c2c;--green2:#1e6045;--lime:#d8edb5;--cream:#f5f5ef;--ink:#17231d;--muted:#69766e;--line:#e2e7df;--white:#fff;--gold:#c69a35;--red:#a83d36}
-*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:calc(82px + env(safe-area-inset-bottom))}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:calc(28px + env(safe-area-inset-bottom))}
 header{background:var(--green);color:white;padding:calc(18px + env(safe-area-inset-top)) 20px 20px;position:sticky;top:0;z-index:5;box-shadow:0 3px 14px #10291c22}
 .brand{display:flex;align-items:center;gap:11px}.logo{width:42px;height:42px;border-radius:14px;background:#ffffff18;display:grid;place-items:center;font-size:23px}.brand h1{font-size:21px;margin:0;letter-spacing:-.5px}.brand p{margin:3px 0 0;color:#c6d8cc;font-size:12px}
-main{max-width:760px;margin:0 auto;padding:18px 15px 26px}.tab{display:none}.tab.active{display:block}
+main{max-width:760px;margin:0 auto;padding:18px 15px 30px}.screen{display:none}.screen.active{display:block}
 h2{font-size:22px;letter-spacing:-.5px;margin:8px 0 5px}.sub{color:var(--muted);font-size:13px;margin:0 0 17px;line-height:1.45}
 .card{background:var(--white);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 2px 8px #1a352008}
-.card h3{margin:0 0 12px;font-size:15px}.player-row{display:grid;grid-template-columns:minmax(0,1fr) 164px;gap:12px;align-items:end;padding:12px 0;border-top:1px solid var(--line)}.player-row:first-of-type{border-top:0}
-label{display:block;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:6px;letter-spacing:.3px;text-transform:uppercase}
+.card h3{margin:0 0 12px;font-size:15px}label{display:block;font-size:11px;font-weight:700;color:var(--muted);margin:12px 0 6px;letter-spacing:.3px;text-transform:uppercase}
 input,select{width:100%;min-height:43px;border:1px solid #dce3da;border-radius:11px;background:#fbfcfa;padding:9px 11px;font:inherit;color:var(--ink);font-size:16px;outline:none}
 input:focus,select:focus{border-color:var(--green2);box-shadow:0 0 0 3px #1e60451a}
-.stepper{display:grid;grid-template-columns:40px minmax(0,1fr) 40px;gap:5px;align-items:center}
-.stepper button{min-height:43px;padding:5px;background:#edf2ec;color:var(--green);font-size:22px;line-height:1;border-radius:11px}
-.stepper output{display:grid;place-items:center;min-height:43px;border:1px solid #dce3da;border-radius:11px;background:#fbfcfa;font-size:17px;font-weight:750;font-variant-numeric:tabular-nums}
-.hole-setup .stepper{grid-template-columns:44px minmax(36px,1fr) 44px;gap:6px}
-.hole-setup .stepper button{min-height:44px;padding:5px;font-size:21px}
-.hole-setup .stepper output{min-height:44px;font-size:17px}
 button{border:0;border-radius:12px;background:var(--green);color:white;font-size:15px;font-weight:700;padding:13px 16px;min-height:45px;cursor:pointer}
-button.secondary{background:#edf2ec;color:var(--green)}button.danger{background:#fff0ed;color:var(--red)}button.small{min-height:36px;padding:8px 11px;font-size:13px}
-button:active{transform:scale(.985)}
+button.secondary{background:#edf2ec;color:var(--green)}button.danger{background:#fff0ed;color:var(--red)}button.small{min-height:36px;padding:8px 11px;font-size:13px}button:disabled{opacity:.4;cursor:default}
 .btnrow{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.btnrow button{flex:1}
-.hole-grid{display:grid;grid-template-columns:1fr;gap:10px}
-.hole-setup{border:1px solid var(--line);border-radius:13px;padding:14px;background:#fcfdfa}
-.hole-setup strong{font-size:15px;display:block;margin-bottom:10px}
-.hole-setup .twins{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.hole-setup label{font-size:11px;margin-bottom:6px}
-.hole-setup input{min-height:38px;padding:7px;text-align:center;font-size:15px}
-.hole-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.home-actions{display:grid;grid-template-columns:1fr;gap:12px;margin-top:20px}.home-action{min-height:82px;text-align:left;padding:18px 20px;font-size:18px;display:flex;align-items:center;justify-content:space-between}.home-action span{font-size:13px;font-weight:500;opacity:.8}
+.player-card{border:1px solid var(--line);border-radius:13px;padding:13px;margin:10px 0;background:#fcfdfa}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.hole-nav{display:flex;align-items:center;justify-content:space-between;margin:8px 0 14px}.hole-nav button{width:44px;padding:8px;font-size:20px}.hole-nav strong{font-size:19px}
 .pill{background:#edf3ec;color:var(--green);border-radius:99px;padding:6px 10px;font-size:12px;font-weight:700;white-space:nowrap}
-.hole-nav{display:flex;align-items:center;justify-content:space-between;margin:14px 0}
-.hole-nav button{width:44px;padding:8px;font-size:20px}
-.hole-nav strong{font-size:19px}
-.score-row{display:grid;grid-template-columns:minmax(0,1fr) 74px 74px;gap:8px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
-.score-row:first-of-type{border-top:0}.score-name{font-weight:700;font-size:14px}.score-meta{font-size:11px;color:var(--muted);margin-top:3px}.score-row input{text-align:center;padding:7px 4px}
-.net{text-align:center;font-size:17px;font-weight:800;color:var(--green2)}.colhead{font-size:10px;color:var(--muted);text-align:center;text-transform:uppercase;font-weight:700}
-.pointsline{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:12px;margin-top:7px;font-size:12px;font-weight:700}
-.pointsline span{background:#f0f5ee;padding:7px 9px;border-radius:9px}
 .progress{height:8px;background:#e7ece5;border-radius:99px;overflow:hidden;margin:10px 0}.progress>div{height:100%;background:var(--green2);border-radius:99px}
-.leader{display:flex;align-items:center;gap:12px;padding:13px 0;border-top:1px solid var(--line)}.leader:first-child{border-top:0}
-.rank{width:32px;height:32px;border-radius:11px;background:#eef2ec;display:grid;place-items:center;font-weight:800;color:var(--green)}
-.leader:first-child .rank{background:#fff4d8;color:#926c16}.leader-info{flex:1}.leader-name{font-weight:750}.leader-handicap{font-size:11px;color:var(--muted);margin-top:3px}.total{font-size:22px;font-weight:850;color:var(--green);font-variant-numeric:tabular-nums}.total small{font-size:10px;color:var(--muted);font-weight:600}
+.score-row{display:grid;grid-template-columns:minmax(0,1fr) 76px 76px;gap:8px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}.score-row:first-child{border-top:0}
+.score-name{font-weight:700;font-size:14px}.score-meta{font-size:11px;color:var(--muted);margin-top:3px}.score-row input{text-align:center;padding:7px 4px}
+.net{text-align:center;font-size:17px;font-weight:800;color:var(--green2)}.colhead{font-size:10px;color:var(--muted);text-align:center;text-transform:uppercase;font-weight:700;display:grid;grid-template-columns:minmax(0,1fr) 76px 76px;gap:8px}
+.pointsline{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:12px;margin-top:7px;font-size:12px;font-weight:700}.pointsline span{background:#f0f5ee;padding:7px 9px;border-radius:9px}
+.leader{display:flex;align-items:center;gap:12px;padding:13px 0;border-top:1px solid var(--line)}.leader:first-child{border-top:0}.rank{width:32px;height:32px;border-radius:11px;background:#eef2ec;display:grid;place-items:center;font-weight:800;color:var(--green)}
+.leader-info{flex:1}.leader-name{font-weight:750}.leader-handicap{font-size:11px;color:var(--muted);margin-top:3px}.total{font-size:20px;font-weight:850;color:var(--green);font-variant-numeric:tabular-nums}.total small{font-size:10px;color:var(--muted);font-weight:600}
 .scorecard{width:100%;border-collapse:collapse;font-size:12px}.scorecard th,.scorecard td{padding:9px 5px;text-align:center;border-bottom:1px solid var(--line)}.scorecard th{color:var(--muted);font-size:10px;text-transform:uppercase}.scorecard td:first-child,.scorecard th:first-child{text-align:left}.scorecard .bold{font-weight:800;color:var(--green)}
-.bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:8px 8px calc(8px + env(safe-area-inset-bottom));z-index:10}
-.navbtn{background:transparent;color:#7a867d;border-radius:12px;padding:7px 3px;min-height:52px;font-size:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
-.navbtn .ico{font-size:19px}.navbtn.active{color:var(--green);background:#eef4ec}
 .notice{font-size:12px;color:var(--muted);line-height:1.5}.empty{padding:18px;text-align:center;color:var(--muted);font-size:13px}
-.toast{position:fixed;left:50%;bottom:95px;transform:translateX(-50%);background:#17231d;color:white;padding:10px 15px;border-radius:99px;font-size:13px;opacity:0;pointer-events:none;transition:.2s;z-index:20}.toast.show{opacity:1}
-@media(min-width:600px){.hole-grid{grid-template-columns:repeat(6,1fr)}.score-row{grid-template-columns:minmax(0,1fr) 90px 90px}}
-
-.lobby-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.lobby-grid .card{margin:0}
-.lobby-actions{display:flex;gap:8px;flex-wrap:wrap}
-.lobby-actions button{flex:1}
-.code-display{font-size:27px;font-weight:850;letter-spacing:5px;color:var(--green);text-align:center;padding:13px;background:#eef4ec;border-radius:12px}
-.room-player{display:flex;justify-content:space-between;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
-.shared-status{font-size:12px;color:var(--muted);padding:8px 10px;background:#f1f5ef;border-radius:10px;margin:8px 0 12px}.score-row input[readonly]{background:#f0f2ef;color:#69766e}
-@media(max-width:430px){.lobby-grid{grid-template-columns:1fr}}
+.hole-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.hole-setup{border:1px solid var(--line);border-radius:12px;padding:10px;background:#fcfdfa}.hole-setup strong{display:block;font-size:13px;margin-bottom:7px}.hole-setup input{min-height:36px;padding:6px;text-align:center}
+.stepper{display:grid;grid-template-columns:34px 1fr 34px;gap:4px;align-items:center}.stepper button{min-height:36px;padding:3px;font-size:20px}.stepper output{display:grid;place-items:center;min-height:36px;border:1px solid var(--line);border-radius:9px;font-weight:750}
+.history-item{padding:13px 0;border-top:1px solid var(--line);display:flex;gap:10px;align-items:center}.history-item:first-child{border-top:0}.history-info{flex:1}.history-info strong{display:block}.history-info small{color:var(--muted);font-size:11px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#17231d;color:white;padding:10px 15px;border-radius:99px;font-size:13px;opacity:0;pointer-events:none;transition:.2s;z-index:20}.toast.show{opacity:1}
+@media(min-width:600px){.home-actions{grid-template-columns:1fr 1fr}.hole-grid{grid-template-columns:repeat(6,1fr)}}
+@media(max-width:390px){.score-row{grid-template-columns:minmax(0,1fr) 64px 64px}.colhead{grid-template-columns:minmax(0,1fr) 64px 64px}}
 </style>
 </head>
 <body>
-<header><div class="brand"><div class="logo">⛳</div><div><h1>Golf Three</h1><p>Three players · 18 holes · one winner</p></div></div></header>
+<header><div class="brand"><div class="logo">⛳</div><div><h1>Golf Life</h1><p>Your game. Your scorecard.</p></div></div></header>
 <main>
-<div id="connectionStatus" class="card" style="padding:10px 14px;font-size:12px;margin-top:0">Connecting to Golf Three…</div>
-
-<section id="gameLobby" class="tab active">
-<h2>Golf Three</h2><p class="sub">Start a shared game or join one using a code from the organiser.</p>
-<div id="activeRoom" class="card" style="display:none">
- <h3>Game room</h3><div class="notice" id="roomDescription">Your game is ready.</div>
- <div class="code-display" id="roomCode">------</div>
- <p class="notice" style="text-align:center">Share this code with the other players.</p>
- <h3>Players joined</h3><div id="roomPlayers"></div>
- <div class="lobby-actions"><button class="secondary" id="copyCodeBtn">Copy join code</button><button class="danger" id="leaveRoomBtn">Leave room</button></div>
+<section id="home" class="screen active">
+<h2>Welcome to Golf Life</h2><p class="sub">Keep score, follow the leaderboard and look back at your rounds.</p>
+<div class="home-actions">
+<button class="home-action" id="newGameBtn">New Game <span>Set up a round →</span></button>
+<button class="home-action secondary" id="previousGamesBtn">Previous Games <span>View saved rounds →</span></button>
 </div>
-<div class="lobby-grid">
- <div class="card">
-  <h3>Create a game</h3>
-  <label for="createGameName">Game name</label><input id="createGameName" maxlength="40" value="Golf Three Game">
-  <label for="createGameType" style="margin-top:12px">Game format</label>
-  <select id="createGameType">
-   <option value="three_skins">Three Skins</option><option value="stableford">Stableford</option><option value="stroke_play">Stroke Play</option><option value="singles_match">Singles Match</option><option value="doubles_match">Doubles Match</option>
-  </select>
-  <label for="createPlayerName" style="margin-top:12px">Your name</label><input id="createPlayerName" maxlength="40" placeholder="Your name">
-  <label for="createHandicap" style="margin-top:12px">Your handicap</label><input id="createHandicap" type="number" min="0" max="54" step="1" value="18">
-  <label for="createCourseName" style="margin-top:12px">Course name (optional)</label><input id="createCourseName" maxlength="80" placeholder="Course name">
-  <div class="lobby-actions" style="margin-top:14px"><button id="createGameBtn">Create game</button></div>
- </div>
- <div class="card">
-  <h3>Join a game</h3><label for="joinCode">Game code</label><input id="joinCode" maxlength="8" autocapitalize="characters" placeholder="e.g. A7K9P2">
-  <label for="joinPlayerName" style="margin-top:12px">Your name</label><input id="joinPlayerName" maxlength="40" placeholder="Your name">
-  <label for="joinHandicap" style="margin-top:12px">Your handicap</label><input id="joinHandicap" type="number" min="0" max="54" step="1" value="18">
-  <div class="lobby-actions" style="margin-top:14px"><button id="joinGameBtn">Join game</button></div>
- </div>
-</div>
-<p id="lobbyStatus" class="notice" aria-live="polite" style="margin-top:12px">Create a game or enter a code to join one.</p>
+<div class="card"><p class="notice">Games are saved on this iPhone. Everyone can enter their scores on the same device. No account or connection is needed.</p></div>
 </section>
 
-<section id="players" class="tab">
-<h2>Players</h2><p class="sub">Add the three players and set their playing handicaps using + and −.</p>
-<div class="card"><h3>Player details</h3><div id="playersForm"></div></div>
-<div class="card"><p class="notice">Handicaps are entered as whole-number playing handicaps. Strokes are allocated using each hole's stroke index.</p></div>
+<section id="formats" class="screen">
+<h2>Choose your game</h2><p class="sub">Select the format you want to play.</p>
+<div id="formatChoices"></div><div class="btnrow"><button class="secondary" data-go="home">Back</button></div>
 </section>
-<section id="course" class="tab">
-<h2>Course setup</h2><p class="sub">Set each hole’s par and stroke index using + and −.</p>
-<div class="card"><div class="hole-head"><h3>18-hole scorecard</h3><span class="pill" id="parTotal">Par 72</span></div><div class="hole-grid" id="courseGrid"></div></div>
-<div class="card"><p class="notice">Stroke index 1 is the hardest hole and 18 is the easiest. Enter each hole's actual stroke index. Each index should be used once.</p></div>
-</section>
-<section id="scoring" class="tab">
-<h2>Enter scores</h2><p class="sub">Enter gross scores. Net scores and points are worked out automatically.</p>
+
+<section id="setup" class="screen">
+<h2>Game setup</h2><p class="sub">Add your players, handicaps and course details.</p>
 <div class="card">
+<label for="gameName">Game name (optional)</label><input id="gameName" maxlength="50" placeholder="Weekend round">
+<label for="courseName">Course</label><input id="courseName" maxlength="70" placeholder="Course name">
+<label for="holeCount">Holes</label><select id="holeCount"><option value="18">18 holes</option><option value="9">9 holes</option></select>
+<div id="playersSetup"></div>
+<div id="teamsSetup"></div>
+<div class="btnrow"><button class="secondary" data-go="formats">Back</button><button id="continueCourseBtn">Course setup</button></div>
+</div>
+</section>
+
+<section id="courseSetup" class="screen">
+<h2>Course setup</h2><p class="sub">Set the par and stroke index for each hole. The defaults are par 4 and stroke index in hole order.</p>
+<div class="card"><div class="hole-head"><h3 id="courseHeading">18-hole scorecard</h3><span class="pill" id="parTotal">Par 72</span></div><div class="hole-grid" id="courseGrid"></div>
+<div class="btnrow"><button class="secondary" data-go="setup">Back</button><button id="startRoundBtn">Start game</button></div></div>
+</section>
+
+<section id="play" class="screen">
 <div class="hole-nav"><button class="secondary" id="prevHole" aria-label="Previous hole">‹</button><div style="text-align:center"><strong id="holeTitle">Hole 1</strong><div class="notice" id="holeInfo">Par 4 · Stroke index 1</div></div><button class="secondary" id="nextHole" aria-label="Next hole">›</button></div>
 <div class="progress"><div id="holeProgress" style="width:0%"></div></div>
-<div class="colhead" style="display:grid;grid-template-columns:minmax(0,1fr) 74px 74px;gap:8px"><span></span><span>Gross</span><span>Net</span></div>
-<div id="sharedScoreStatus" class="shared-status" style="display:none"></div><div id="scoreInputs"></div><div id="holePoints" class="pointsline"></div>
-<div class="btnrow"><button class="secondary" id="prevHole2">Previous</button><button id="nextHole2">Next hole</button></div>
-</div>
+<div class="card"><div class="colhead"><span>Player</span><span>Gross</span><span>Net</span></div><div id="scoreInputs"></div><div id="holePoints" class="pointsline"></div>
+<div class="btnrow"><button class="secondary" id="leaderboardBtn">Leaderboard</button><button id="finishRoundBtn">Finish round</button></div></div>
+<div class="btnrow"><button class="secondary" data-go="home">Save & exit</button></div>
 </section>
-<section id="leaderboard" class="tab">
-<h2>Leaderboard</h2><p class="sub">Live points table. A hole counts once all three scores are entered.</p>
-<div class="card"><div class="hole-head"><h3>Current standings</h3><span class="pill" id="completedCount">0 / 18 complete</span></div><div class="progress"><div id="roundProgress" style="width:0%"></div></div><div id="leaders"></div></div>
-<div class="card"><h3>Hole-by-hole points</h3><div style="overflow-x:auto"><table class="scorecard" id="pointsTable"></table></div></div>
-<div class="card"><h3>Round controls</h3><div class="btnrow"><button class="secondary" id="exportBtn">Export results</button><button class="danger" id="clearBtn">Clear scores</button></div><p class="notice" style="margin-top:10px">Your game is saved automatically on this iPhone. Export a copy before clearing scores if you want to keep the results.</p></div>
+
+<section id="leaderboard" class="screen">
+<h2>Leaderboard</h2><p class="sub" id="leaderSub">Current standings.</p>
+<div class="card"><div class="hole-head"><h3 id="leaderHeading">Current standings</h3><span class="pill" id="completedCount">0 / 18 complete</span></div><div class="progress"><div id="roundProgress" style="width:0%"></div></div><div id="leaders"></div></div>
+<div class="card"><h3>Scorecard</h3><div style="overflow-x:auto"><table class="scorecard" id="scoreTable"></table></div></div>
+<div class="btnrow"><button class="secondary" id="backToPlayBtn">Back to scoring</button><button id="saveFinishBtn">Save round</button></div>
+<div class="btnrow"><button class="secondary" data-go="home">Home</button></div>
+</section>
+
+<section id="history" class="screen">
+<h2>Previous Games</h2><p class="sub">Your saved rounds are stored on this iPhone.</p>
+<div class="card"><div id="historyList"></div></div><div class="btnrow"><button class="secondary" data-go="home">Back home</button></div>
+</section>
+
+<section id="pastGame" class="screen">
+<h2 id="pastTitle">Saved game</h2><p class="sub" id="pastMeta"></p>
+<div class="card"><div id="pastSummary"></div></div>
+<div class="card"><h3>Scorecard</h3><div style="overflow-x:auto"><table class="scorecard" id="pastTable"></table></div></div>
+<div class="btnrow"><button class="secondary" data-go="history">Back to previous games</button><button class="danger" id="deletePastBtn">Delete game</button></div>
 </section>
 </main>
-<nav class="bottom">
-<button class="navbtn active" data-tab="gameLobby"><span class="ico">⛳</span>Game</button>
-<button class="navbtn" data-tab="players"><span class="ico">👥</span>Players</button>
-<button class="navbtn" data-tab="course"><span class="ico">🚩</span>Course</button>
-<button class="navbtn" data-tab="scoring"><span class="ico">✏️</span>Scoring</button>
-<button class="navbtn" data-tab="leaderboard"><span class="ico">🏆</span>Leaderboard</button>
-</nav>
 <div class="toast" id="toast"></div>
 <script>
-const SUPABASE_URL='https://ivrewmvgqusimgfixvtj.supabase.co';
-const SUPABASE_PUBLISHABLE_KEY='sb_publishable_A-QfrrHgUOKn87utgBOg6g_8uFaHLn4';
-const supabaseClient = window.supabase?.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
-let guestSession = null;
-async function connectGolfThree(){
- const status=document.getElementById('connectionStatus');
- try{
-  if(!supabaseClient) throw new Error('Could not load the connection library. Check your internet connection.');
-  const {data:sessionData,error:sessionError}=await supabaseClient.auth.getSession();
-  if(sessionError) throw sessionError;
-  if(sessionData.session){
-   guestSession=sessionData.session;
-  }else{
-   const {data,error}=await supabaseClient.auth.signInAnonymously();
-   if(error) throw error;
-   guestSession=data.session;
-  }
-  status.textContent='✓ Connected to Golf Three · Guest session ready';
-  status.style.color='#1e6045';
-  const savedGameId=localStorage.getItem(ACTIVE_GAME_KEY);if(savedGameId){try{await loadRoom(savedGameId);}catch(e){console.warn('Could not restore previous game room:',e);}}
- }catch(error){
-  status.textContent='Connection unavailable · Your scores are still saved on this iPhone. '+(error.message||'');
-  status.style.color='#a83d36';
-  console.error('Golf Three connection:',error);
+const HISTORY_KEY='golf-life-games-v1';
+const FORMATS={
+ skins:{name:'Skins',desc:'Three players. Earn 3–2–1 points on each hole, with ties sharing the points.'},
+ stableford:{name:'Stableford',desc:'Any number of players. Stableford points and gross scores.'},
+ stroke_play:{name:'Stroke Play',desc:'Any number of players. Lowest gross total wins.'},
+ singles_match:{name:'Singles Match',desc:'Two players. Best Stableford score wins each hole.'},
+ doubles_match:{name:'Doubles Match',desc:'Four players in two teams. Best Stableford score from each team wins each hole.'}
+};
+let game=null, holeIndex=0, pastGameId=null;
+const $=id=>document.getElementById(id);
+function readHistory(){try{return JSON.parse(localStorage.getItem(HISTORY_KEY)||'[]')}catch(e){return[]}}
+function writeHistory(list){localStorage.setItem(HISTORY_KEY,JSON.stringify(list))}
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1700)}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id));window.scrollTo(0,0)}
+function goBack(id){show(id)}
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.go)));
+$('newGameBtn').onclick=()=>show('formats');
+$('previousGamesBtn').onclick=()=>{renderHistory();show('history')};
+$('formatChoices').innerHTML=Object.entries(FORMATS).map(([key,f])=>`<button class="home-action secondary" style="width:100%;margin:8px 0;text-align:left" data-format="${key}"><span style="font-size:16px;font-weight:750;opacity:1">${f.name}</span><span>${f.desc}</span></button>`).join('');
+document.querySelectorAll('[data-format]').forEach(b=>b.onclick=()=>beginSetup(b.dataset.format));
+function beginSetup(format){
+ const count=format==='skins'?3:format==='singles_match'?2:format==='doubles_match'?4:2;
+ game={id:'g'+Date.now(),format,players:Array.from({length:count},(_,i)=>({name:`Player ${i+1}`,handicap:18,team:format==='doubles_match'?(i<2?'A':'B'):null})),holes:[],course:'',gameName:'',createdAt:new Date().toISOString(),finished:false};
+ renderSetupPlayers();
+ $('teamsSetup').innerHTML=format==='doubles_match'?'<p class="notice">Choose two players for Team A and two for Team B. You can change the pairings above.</p>':(format==='stableford'||format==='stroke_play'?'<p class="notice">Add as many players as you need for this format.</p>':'');
+ $('gameName').value='';$('courseName').value='';$('holeCount').value='18';show('setup');
+}
+$('continueCourseBtn').onclick=()=>{
+ const names=[...document.querySelectorAll('[data-pname]')],hcps=[...document.querySelectorAll('[data-phcp]')];
+ for(let i=0;i<names.length;i++){const name=names[i].value.trim(),hcp=Number(hcps[i].value);if(!name){toast('Please enter every player name');return}if(!Number.isInteger(hcp)||hcp<0||hcp>54){toast('Handicaps must be whole numbers from 0 to 54');return}game.players[i].name=name;game.players[i].handicap=hcp;}
+ if(game.format==='doubles_match'){document.querySelectorAll('[data-team]').forEach((el,i)=>game.players[i].team=el.value);if(game.players.filter(p=>p.team==='A').length!==2||game.players.filter(p=>p.team==='B').length!==2){toast('Each team must have two players');return}}
+ game.gameName=$('gameName').value.trim();game.course=$('courseName').value.trim();game.holeCount=Number($('holeCount').value);game.holes=Array.from({length:game.holeCount},(_,i)=>({par:4,si:i+1,scores:game.players.map(()=>null)}));renderCourseSetup();show('courseSetup');
+};
+function renderSetupPlayers(){
+ const canAdd=game.format==='stableford'||game.format==='stroke_play';
+ $('playersSetup').innerHTML='<h3 style="margin-top:18px">Players</h3>'+game.players.map((p,i)=>`<div class="player-card"><div class="grid2"><div><label>Player ${i+1} name</label><input data-pname="${i}" value="${esc(p.name)}" maxlength="30"></div><div><label>Handicap</label><input data-phcp="${i}" type="number" min="0" max="54" step="1" value="${p.handicap}"></div></div>${game.format==='doubles_match'?`<label>Team</label><select data-team="${i}"><option value="A" ${p.team==='A'?'selected':''}>Team A</option><option value="B" ${p.team==='B'?'selected':''}>Team B</option></select>`:''}</div>`).join('')+(canAdd?`<div class="btnrow"><button type="button" class="secondary" id="addPlayerBtn">Add player</button><button type="button" class="secondary" id="removePlayerBtn" ${game.players.length<=2?'disabled':''}>Remove last player</button></div>`:'');
+ if(canAdd){
+  $('addPlayerBtn').onclick=()=>{if(game.players.length>=12){toast('Maximum 12 players');return}game.players.push({name:`Player ${game.players.length+1}`,handicap:18,team:null});renderSetupPlayers()};
+  $('removePlayerBtn').onclick=()=>{if(game.players.length>2){game.players.pop();renderSetupPlayers()}};
  }
 }
-connectGolfThree();
-
-const ACTIVE_GAME_KEY='golf-three-active-game-v1';
-let activeGame=null, roomChannel=null, activeGamePlayers=[], sharedHoles=[], sharedScores=[];
-function lobbyStatus(message,isError=false){const el=document.getElementById('lobbyStatus');el.textContent=message;el.style.color=isError?'#a83d36':'';}
-function makeJoinCode(){const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';const bytes=new Uint8Array(6);crypto.getRandomValues(bytes);return Array.from(bytes,b=>alphabet[b%alphabet.length]).join('');}
-function validPlayerDetails(name,hcp){const n=String(name||'').trim(),h=Number(hcp);if(!n||n.length>40){lobbyStatus('Enter your name (up to 40 characters).',true);return false;}if(!Number.isInteger(h)||h<0||h>54){lobbyStatus('Handicap must be a whole number from 0 to 54.',true);return false;}return true;}
-async function ensureGuest(){if(!guestSession)await connectGolfThree();if(!guestSession?.user?.id)throw new Error('Guest sign-in is not ready. Please wait a moment and try again.');return guestSession.user.id;}
-function showRoom(game,players){activeGame=game;localStorage.setItem(ACTIVE_GAME_KEY,game.id);document.getElementById('activeRoom').style.display='block';document.getElementById('roomCode').textContent=game.join_code;document.getElementById('roomDescription').textContent=`${game.game_name} · ${game.game_type.replaceAll('_',' ')}${game.course_name?' · '+game.course_name:''}`;renderRoomPlayers(players||[]);subscribeRoom();}
-function renderRoomPlayers(players){document.getElementById('roomPlayers').innerHTML=players.length?players.map(p=>`<div class="room-player"><strong>${esc(p.player_name)}</strong><span>Handicap ${p.handicap}${p.team?` · Team ${p.team}`:''}</span></div>`).join(''):'<div class="notice">No players listed yet.</div>';}
-async function loadRoom(gameId){const {data:game,error}=await supabaseClient.from('games').select('*').eq('id',gameId).single();if(error)throw error;const {data:players,error:pe}=await supabaseClient.from('game_players').select('id,player_name,handicap,team,user_id').eq('game_id',gameId).order('joined_at');if(pe)throw pe;const {data:holes,error:he}=await supabaseClient.from('game_holes').select('hole_number,par,stroke_index').eq('game_id',gameId).order('hole_number');if(he)throw he;const {data:scores,error:se}=await supabaseClient.from('game_scores').select('player_id,hole_number,gross_score').eq('game_id',gameId);if(se)throw se;activeGamePlayers=players||[];sharedHoles=holes||[];sharedScores=scores||[];showRoom(game,players);renderScoring();}
-function subscribeRoom(){if(roomChannel){supabaseClient.removeChannel(roomChannel);roomChannel=null;}if(!activeGame)return;roomChannel=supabaseClient.channel('room-'+activeGame.id).on('postgres_changes',{event:'*',schema:'public',table:'game_players',filter:'game_id=eq.'+activeGame.id},async()=>{try{const {data,error}=await supabaseClient.from('game_players').select('id,player_name,handicap,team,user_id').eq('game_id',activeGame.id).order('joined_at');if(!error){activeGamePlayers=data||[];renderRoomPlayers(data||[]);renderScoring();}}catch(e){console.error(e);}}).on('postgres_changes',{event:'*',schema:'public',table:'game_scores',filter:'game_id=eq.'+activeGame.id},refreshSharedScores).subscribe();}
-async function refreshSharedScores(){if(!activeGame)return;try{const {data,error}=await supabaseClient.from('game_scores').select('player_id,hole_number,gross_score').eq('game_id',activeGame.id);if(error)throw error;sharedScores=data||[];if(document.getElementById('scoring').classList.contains('active'))renderScoring();if(document.getElementById('leaderboard').classList.contains('active'))renderLeaderboard();}catch(e){console.error('Refresh shared scores:',e);}}
-function sharedScore(playerId,holeNumber){const row=sharedScores.find(x=>x.player_id===playerId&&Number(x.hole_number)===Number(holeNumber));return row?Number(row.gross_score):null;}
-function sharedStrokes(handicap,si){const h=Math.max(0,Number(handicap)||0);return Math.floor(h/18)+(Number(si)<=h%18?1:0);}
-async function saveSharedScore(playerId,holeNumber,value){if(!activeGame||!guestSession?.user?.id)return;const me=activeGamePlayers.find(p=>p.user_id===guestSession.user.id);if(!me||me.id!==playerId){lobbyStatus('You can only enter your own score.',true);return;}const gross=value===''?null:Math.max(1,Math.min(15,Math.round(Number(value))));try{if(gross===null){toast('Enter a score from 1 to 15');return;}else{const {data,error}=await supabaseClient.from('game_scores').upsert({game_id:activeGame.id,player_id:playerId,hole_number:holeNumber,gross_score:gross},{onConflict:'player_id,hole_number'}).select('player_id,hole_number,gross_score').single();if(error)throw error;sharedScores=sharedScores.filter(x=>!(x.player_id===playerId&&Number(x.hole_number)===Number(holeNumber)));sharedScores.push(data);}renderScoring();}catch(e){console.error('Save shared score:',e);lobbyStatus('Could not save score: '+(e.message||'Check Supabase permissions.'),true);toast('Score not saved');}}
-async function createGame(){const button=document.getElementById('createGameBtn');button.disabled=true;button.textContent='Creating…';try{const userId=await ensureGuest();const name=document.getElementById('createPlayerName').value.trim();const handicap=Number(document.getElementById('createHandicap').value);if(!validPlayerDetails(name,handicap))return;const gameName=document.getElementById('createGameName').value.trim()||'Golf Three Game';const gameType=document.getElementById('createGameType').value;const courseName=document.getElementById('createCourseName').value.trim()||null;let game=null,lastError=null;for(let i=0;i<4;i++){const {data,error}=await supabaseClient.from('games').insert({owner_id:userId,game_name:gameName,game_type:gameType,join_code:makeJoinCode(),course_name:courseName,status:'in_progress'}).select('*').single();if(!error){game=data;break;}lastError=error;if(error.code!=='23505')throw error;}if(!game)throw lastError||new Error('Could not create a unique join code.');const {error:playerError}=await supabaseClient.from('game_players').insert({game_id:game.id,user_id:userId,player_name:name,handicap});if(playerError)throw playerError;const rows=state.holes.map((h,i)=>({game_id:game.id,hole_number:i+1,par:h.par,stroke_index:h.si}));const {error:holeError}=await supabaseClient.from('game_holes').insert(rows);if(holeError)throw holeError;await loadRoom(game.id);lobbyStatus('Game created. Share the code so the others can join.');}catch(e){console.error('Create game:',e);lobbyStatus('Could not create game: '+(e.message||'Unknown error'),true);}finally{button.disabled=false;button.textContent='Create game';}}
-async function joinGame(){const button=document.getElementById('joinGameBtn');button.disabled=true;button.textContent='Joining…';try{await ensureGuest();const code=document.getElementById('joinCode').value.trim().toUpperCase();const name=document.getElementById('joinPlayerName').value.trim();const handicap=Number(document.getElementById('joinHandicap').value);if(!/^[A-Z0-9]{6}$/.test(code)){lobbyStatus('Enter the six-character game code.',true);return;}if(!validPlayerDetails(name,handicap))return;const {data:playerId,error}=await supabaseClient.rpc('join_golf_game',{p_join_code:code,p_player_name:name,p_handicap:handicap});if(error)throw error;if(!playerId)throw new Error('The game did not return a player record.');const {data:membership,error:me}=await supabaseClient.from('game_players').select('game_id').eq('id',playerId).eq('user_id',guestSession.user.id).single();if(me)throw me;await loadRoom(membership.game_id);lobbyStatus('You have joined the game. The organiser can see you in the room.');}catch(e){console.error('Join game:',e);lobbyStatus('Could not join game: '+(e.message||'Check the code and try again.'),true);}finally{button.disabled=false;button.textContent='Join game';}}
-document.getElementById('createGameBtn').addEventListener('click',createGame);
-document.getElementById('joinGameBtn').addEventListener('click',joinGame);
-document.getElementById('copyCodeBtn').addEventListener('click',async()=>{if(!activeGame)return;try{await navigator.clipboard.writeText(activeGame.join_code);lobbyStatus('Join code copied. Send it to the other players.');}catch(e){lobbyStatus('Your join code is '+activeGame.join_code);}});
-document.getElementById('leaveRoomBtn').addEventListener('click',()=>{if(!confirm('Hide this game room on this iPhone? You will remain a member of the game.'))return;activeGame=null;activeGamePlayers=[];sharedHoles=[];sharedScores=[];localStorage.removeItem(ACTIVE_GAME_KEY);document.getElementById('activeRoom').style.display='none';renderScoring();if(roomChannel){supabaseClient.removeChannel(roomChannel);roomChannel=null;}lobbyStatus('You left the room view. You can rejoin using the game code.');});
-
-const KEY='golf-three-pwa-v1';
-const defaultState=()=>({players:[{name:'Player 1',handicap:18},{name:'Player 2',handicap:18},{name:'Player 3',handicap:18}],holes:Array.from({length:18},(_,i)=>({par:4,si:i+1,scores:[null,null,null]}))});
-let state=load(), currentHole=0;
-function load(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.players?.length===3&&x.holes?.length===18)return x}catch(e){}return defaultState()}
-function save(){localStorage.setItem(KEY,JSON.stringify(state))}
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function playerName(i){return state.players[i].name.trim()||`Player ${i+1}`}
-function strokes(i,h){let hc=Math.max(0,Number(state.players[i].handicap)||0);return Math.floor(hc/18)+(h.si<=hc%18?1:0)}
-function net(i,h){return h.scores[i]==null?null:Number(h.scores[i])-strokes(i,h)}
-function points(h,i){
- if(!h.scores.every(v=>v!==null&&v!==''))return 0;
- const ns=[0,1,2].map(p=>net(p,h)), target=ns[i], better=ns.filter(n=>n<target).length, tied=ns.filter(n=>n===target).length;
- let sum=0;for(let pos=better;pos<better+tied;pos++)sum += [3,2,1][pos]||0;
- return sum/tied;
+function renderCourseSetup(){
+ $('courseHeading').textContent=`${game.holeCount}-hole scorecard`;
+ $('courseGrid').innerHTML=game.holes.map((h,i)=>`<div class="hole-setup"><strong>Hole ${i+1}</strong><div class="grid2"><div><label>Par</label><input type="number" min="3" max="6" data-par="${i}" value="${h.par}"></div><div><label>SI</label><input type="number" min="1" max="${game.holeCount}" data-si="${i}" value="${h.si}"></div></div></div>`).join('');
+ document.querySelectorAll('[data-par]').forEach(el=>el.onchange=()=>{let n=Number(el.value);if(n>=3&&n<=6)game.holes[+el.dataset.par].par=n;else el.value=game.holes[+el.dataset.par].par;updateParTotal()});
+ document.querySelectorAll('[data-si]').forEach(el=>el.onchange=()=>{let n=Number(el.value);if(n>=1&&n<=game.holeCount)game.holes[+el.dataset.si].si=n;else el.value=game.holes[+el.dataset.si].si});
+ updateParTotal();
 }
-function totals(){return [0,1,2].map(i=>state.holes.reduce((s,h)=>s+points(h,i),0))}
-function done(){return state.holes.filter(h=>h.scores.every(v=>v!==null&&v!=='')).length}
-function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1800)}
-function renderPlayers(){
- document.getElementById('playersForm').innerHTML=state.players.map((p,i)=>`<div class="player-row"><div><label>Player ${i+1} name</label><input data-player="${i}" data-field="name" value="${esc(p.name)}" placeholder="Enter name" maxlength="24"></div><div><label>Handicap</label><div class="stepper"><button type="button" aria-label="Decrease handicap" data-step="handicap" data-player="${i}" data-delta="-1">−</button><output>${p.handicap}</output><button type="button" aria-label="Increase handicap" data-step="handicap" data-player="${i}" data-delta="1">+</button></div></div></div>`).join('');
- document.querySelectorAll('[data-player][data-field="name"]').forEach(el=>el.addEventListener('change',()=>{let i=+el.dataset.player;state.players[i].name=el.value;save();renderLeaderboard();renderScoring()}));
- bindSteppers(document.getElementById('playersForm'));
+function updateParTotal(){$('parTotal').textContent='Par '+game.holes.reduce((s,h)=>s+h.par,0)}
+$('startRoundBtn').onclick=()=>{holeIndex=0;saveCurrent();renderPlay();show('play')};
+function strokes(player,h){const hc=Math.max(0,Number(player.handicap)||0);return Math.floor(hc/18)+(h.si<=hc%18?1:0)}
+function netScore(pi,h){return h.scores[pi]===null?null:h.scores[pi]-strokes(game.players[pi],h)}
+function stableford(pi,h){const n=netScore(pi,h);return n===null?null:Math.max(0,2+(h.par-n))}
+function holeComplete(h){return h.scores.every(v=>v!==null)}
+function holeAward(h){
+ const vals=game.players.map((p,i)=>stableford(i,h));
+ if(!vals.every(v=>v!==null))return null;
+ if(game.format==='skins'){
+  const sorted=[...vals].sort((a,b)=>b-a);return vals.map(v=>{let better=sorted.filter(x=>x>v).length,tied=sorted.filter(x=>x===v).length;let points=0;for(let k=better;k<better+tied;k++)points+=([3,2,1][k]||0);return points/tied});
+ }
+ if(game.format==='singles_match'){
+  if(vals[0]===vals[1])return {label:'Halved',winner:null};return {label:vals[0]>vals[1]?'Player 1':'Player 2',winner:vals[0]>vals[1]?0:1};
+ }
+ if(game.format==='doubles_match'){
+  const a=game.players.map((p,i)=>p.team==='A'?vals[i]:null).filter(v=>v!==null),b=game.players.map((p,i)=>p.team==='B'?vals[i]:null).filter(v=>v!==null);
+  const av=Math.max(...a),bv=Math.max(...b);return av===bv?{label:'Halved',winner:null}:{label:av>bv?'Team A':'Team B',winner:av>bv?'A':'B'};
+ }
+ return vals;
 }
-function renderCourse(){
- document.getElementById('courseGrid').innerHTML=state.holes.map((h,i)=>`<div class="hole-setup"><strong>Hole ${i+1}</strong><div class="twins"><div><label>Par</label><div class="stepper"><button type="button" aria-label="Decrease par" data-step="par" data-hole="${i}" data-delta="-1">−</button><output>${h.par}</output><button type="button" aria-label="Increase par" data-step="par" data-hole="${i}" data-delta="1">+</button></div></div><div><label>Stroke index</label><div class="stepper"><button type="button" aria-label="Decrease stroke index" data-step="si" data-hole="${i}" data-delta="-1">−</button><output>${h.si}</output><button type="button" aria-label="Increase stroke index" data-step="si" data-hole="${i}" data-delta="1">+</button></div></div></div></div>`).join('');
- bindSteppers(document.getElementById('courseGrid'));
- const total=state.holes.reduce((a,h)=>a+h.par,0);document.getElementById('parTotal').textContent=`Par ${total}`;
+function renderPlay(){
+ const h=game.holes[holeIndex];$('holeTitle').textContent=`Hole ${holeIndex+1}`;$('holeInfo').textContent=`Par ${h.par} · Stroke index ${h.si}`;$('holeProgress').style.width=`${(game.holes.filter(holeComplete).length/game.holes.length)*100}%`;
+ $('scoreInputs').innerHTML=game.players.map((p,i)=>{const gross=h.scores[i],net=gross===null?'—':gross-strokes(p,h);return `<div class="score-row"><div><div class="score-name">${esc(p.name)}${p.team?` · Team ${p.team}`:''}</div><div class="score-meta">${strokes(p,h)} handicap stroke${strokes(p,h)===1?'':'s'} · Stableford ${gross===null?'—':stableford(i,h)}</div></div><input type="number" inputmode="numeric" min="1" max="20" placeholder="—" data-score="${i}" value="${gross??''}"><div class="net">${net}</div></div>`}).join('');
+ document.querySelectorAll('[data-score]').forEach(el=>el.onchange=()=>{const i=+el.dataset.score,v=el.value.trim();game.holes[holeIndex].scores[i]=v===''?null:Math.max(1,Math.min(20,Math.round(Number(v))));saveCurrent();renderPlay()});
+ const award=holeAward(h);if(game.format==='skins')$('holePoints').innerHTML=award?award.map((v,i)=>`<span>${esc(game.players[i].name)}: ${v} skins pts</span>`).join(''):'<span>Enter all scores to award skins points</span>';
+ else if(game.format==='singles_match'||game.format==='doubles_match')$('holePoints').innerHTML=award?`<span>${award.label}</span>`:'<span>Enter all scores to decide this hole</span>';
+ else $('holePoints').innerHTML=game.players.map((p,i)=>`<span>${esc(p.name)}: ${h.scores[i]===null?'—':stableford(i,h)+' pts'}</span>`).join('');
+ $('prevHole').disabled=holeIndex===0;$('nextHole').disabled=holeIndex===game.holes.length-1;
 }
-function bindSteppers(root){
- root.querySelectorAll('[data-step]').forEach(btn=>btn.addEventListener('click',()=>{
-  const field=btn.dataset.step,delta=Number(btn.dataset.delta);
-  if(field==='handicap'){
-   const i=Number(btn.dataset.player);state.players[i].handicap=Math.max(0,Math.min(54,state.players[i].handicap+delta));
-   save();renderPlayers();renderScoring();renderLeaderboard();
-  }else{
-   const i=Number(btn.dataset.hole),limits=field==='par'?[3,6]:[1,18];
-   state.holes[i][field]=Math.max(limits[0],Math.min(limits[1],state.holes[i][field]+delta));
-   save();renderCourse();renderScoring();renderLeaderboard();
-  }
- }));
+$('prevHole').onclick=()=>{holeIndex=Math.max(0,holeIndex-1);renderPlay()};$('nextHole').onclick=()=>{holeIndex=Math.min(game.holes.length-1,holeIndex+1);renderPlay()};
+function grossTotals(){return game.players.map((p,i)=>game.holes.reduce((s,h)=>s+(h.scores[i]??0),0))}
+function stablefordTotals(){return game.players.map((p,i)=>game.holes.reduce((s,h)=>s+(stableford(i,h)??0),0))}
+function skinsTotals(){return game.players.map((p,i)=>game.holes.reduce((s,h)=>s+((holeAward(h)||[])[i]||0),0))}
+function matchSummary(){
+ let a=0,b=0,played=0;game.holes.forEach(h=>{const award=holeAward(h);if(!award)return;played++;if(award.winner===0)a++;else if(award.winner===1)b++;else if(award.winner==='A')a++;else if(award.winner==='B')b++;});
+ const diff=a-b;return {a,b,played,text:diff===0?'All square':`${Math.abs(diff)} ${diff>0?'up':'down'} (${diff>0?'Player 1':'Player 2'})`};
 }
-function renderScoring(){
- const shared=!!activeGame;const status=document.getElementById('sharedScoreStatus');
- if(shared){const hole=sharedHoles.find(x=>Number(x.hole_number)===currentHole+1)||{par:4,stroke_index:currentHole+1};document.getElementById('holeTitle').textContent=`Hole ${currentHole+1}`;document.getElementById('holeInfo').textContent=`Par ${hole.par} · Stroke index ${hole.stroke_index}`;const completed=sharedScores.filter(x=>Number(x.hole_number)===currentHole+1).length;document.getElementById('holeProgress').style.width=`${sharedHoles.length?sharedScores.length/(sharedHoles.length* Math.max(1,activeGamePlayers.length))*100:0}%`;const me=activeGamePlayers.find(p=>p.user_id===guestSession?.user?.id);status.style.display='block';status.textContent=me?'Shared game · Enter your own gross score. Other players’ scores update automatically.':'Shared game · Waiting for your player record.';document.getElementById('scoreInputs').innerHTML=activeGamePlayers.map(player=>{const gross=sharedScore(player.id,currentHole+1),shots=sharedStrokes(player.handicap,hole.stroke_index),netScore=gross===null?'—':gross-shots,editable=!!me&&me.id===player.id;return `<div class="score-row"><div><div class="score-name">${esc(player.player_name)}</div><div class="score-meta">${shots} handicap stroke${shots===1?'':'s'} · Net ${netScore}</div></div><input aria-label="${esc(player.player_name)} gross score" type="number" inputmode="numeric" min="1" max="15" placeholder="—" data-shared-player="${player.id}" value="${gross??''}" ${editable?'':'readonly'}><div class="net">${netScore}</div></div>`;}).join('');document.querySelectorAll('[data-shared-player]').forEach(el=>el.addEventListener('change',()=>saveSharedScore(el.dataset.sharedPlayer,currentHole+1,el.value.trim())));document.getElementById('holePoints').innerHTML=`<span>${completed} of ${activeGamePlayers.length} scores entered on this hole</span>`;
- }else{status.style.display='none';const h=state.holes[currentHole];document.getElementById('holeTitle').textContent=`Hole ${currentHole+1}`;document.getElementById('holeInfo').textContent=`Par ${h.par} · Stroke index ${h.si}`;document.getElementById('holeProgress').style.width=`${done()/18*100}%`;document.getElementById('scoreInputs').innerHTML=[0,1,2].map(i=>`<div class="score-row"><div><div class="score-name">${esc(playerName(i))}</div><div class="score-meta">${strokes(i,h)} handicap stroke${strokes(i,h)===1?'':'s'} · Net ${net(i,h)??'—'}</div></div><input aria-label="${esc(playerName(i))} gross score" type="number" inputmode="numeric" min="1" max="15" placeholder="—" data-score="${i}" value="${h.scores[i]??''}"><div class="net">${net(i,h)??'—'}</div></div>`).join('');document.querySelectorAll('[data-score]').forEach(el=>el.addEventListener('change',()=>{let i=+el.dataset.score;let v=el.value.trim();h.scores[i]=v===''?null:Math.max(1,Math.min(15,Math.round(Number(v))));save();renderScoring();renderLeaderboard()}));const line=document.getElementById('holePoints');line.innerHTML=h.scores.every(v=>v!==null&&v!=='')?[0,1,2].map(i=>`<span>${esc(playerName(i))}: ${points(h,i).toFixed(1)} pts</span>`).join(''):'<span>Enter all three scores to award points</span>'; }
- document.getElementById('prevHole').disabled=document.getElementById('prevHole2').disabled=currentHole===0;document.getElementById('nextHole').disabled=document.getElementById('nextHole2').disabled=currentHole===17;
+function standingsText(){
+ if(game.format==='singles_match'){const m=matchSummary();return `${m.text} · ${m.played} holes played`}
+ if(game.format==='doubles_match'){const m=matchSummary();return m.a===m.b?`All square · ${m.played} holes played`:`${Math.abs(m.a-m.b)} ${m.a>m.b?'up Team A':'up Team B'} · ${m.played} holes played`}
+ return '';
 }
 function renderLeaderboard(){
- if(activeGame){const totalsByPlayer=activeGamePlayers.map(p=>({player:p,total:sharedScores.filter(x=>x.player_id===p.id).reduce((n,x)=>n+Number(x.gross_score||0),0),holes:sharedScores.filter(x=>x.player_id===p.id).length})).sort((a,b)=>a.total-b.total);const completed=sharedHoles.filter(h=>activeGamePlayers.length>0&&activeGamePlayers.every(p=>sharedScore(p.id,h.hole_number)!==null)).length;document.getElementById('completedCount').textContent=`${completed} / ${sharedHoles.length||18} holes complete`;document.getElementById('roundProgress').style.width=`${completed/(sharedHoles.length||18)*100}%`;document.getElementById('leaders').innerHTML=totalsByPlayer.map((x,r)=>`<div class="leader"><div class="rank">${['🥇','🥈','🥉','4','5','6'][r]||r+1}</div><div class="leader-info"><div class="leader-name">${esc(x.player.player_name)}</div><div class="leader-handicap">Handicap ${x.player.handicap} · ${x.holes} holes played</div></div><div class="total">${x.holes?x.total:'—'} <small>GROSS</small></div></div>`).join('')||'<div class="empty">Players will appear here when they join.</div>';let header='<thead><tr><th>Hole</th>'+activeGamePlayers.map(p=>`<th>${esc(p.player_name)}</th>`).join('')+'</tr></thead>';let body='<tbody>'+sharedHoles.map(h=>`<tr><td>${h.hole_number}</td>${activeGamePlayers.map(p=>`<td class="bold">${sharedScore(p.id,h.hole_number)??'—'}</td>`).join('')}</tr>`).join('')+'</tbody>';document.getElementById('pointsTable').innerHTML=header+body;document.querySelector('#leaderboard .sub').textContent='Shared gross-score leaderboard. Scores update automatically for everyone in the game.';document.querySelector('#leaderboard .card h3').textContent='Gross standings';document.querySelectorAll('#leaderboard .card h3')[1].textContent='Hole-by-hole gross scores';return;}
- document.querySelector('#leaderboard .sub').textContent='Live points table. A hole counts once all three scores are entered.';document.querySelector('#leaderboard .card h3').textContent='Current standings';document.querySelectorAll('#leaderboard .card h3')[1].textContent='Hole-by-hole points';let t=totals(), order=[0,1,2].sort((a,b)=>t[b]-t[a]);document.getElementById('completedCount').textContent=`${done()} / 18 complete`;document.getElementById('roundProgress').style.width=`${done()/18*100}%`;document.getElementById('leaders').innerHTML=order.map((i,r)=>`<div class="leader"><div class="rank">${['🥇','🥈','🥉'][r]}</div><div class="leader-info"><div class="leader-name">${esc(playerName(i))}</div><div class="leader-handicap">Handicap ${state.players[i].handicap}</div></div><div class="total">${t[i].toFixed(1)} <small>PTS</small></div></div>`).join('');let header='<thead><tr><th>Hole</th>'+[0,1,2].map(i=>`<th>${esc(playerName(i))}</th>`).join('')+'</tr></thead>';let body='<tbody>'+state.holes.map((h,i)=>`<tr><td>${i+1}</td>${[0,1,2].map(p=>`<td class="bold">${h.scores.every(v=>v!==null&&v!=='')?points(h,p).toFixed(1):'—'}</td>`).join('')}</tr>`).join('')+'</tbody>';document.getElementById('pointsTable').innerHTML=header+body;
+ const complete=game.holes.filter(holeComplete).length;$('completedCount').textContent=`${complete} / ${game.holes.length} complete`;$('roundProgress').style.width=`${complete/game.holes.length*100}%`;
+ let order=game.players.map((p,i)=>({p,i,gross:grossTotals()[i],stable:stablefordTotals()[i],skins:skinsTotals()[i]}));
+ let heading='Current standings',sub='';
+ if(game.format==='stroke_play'){order.sort((a,b)=>a.gross-b.gross);heading='Gross standings';sub='Lowest gross score wins.'}
+ else if(game.format==='stableford'){order.sort((a,b)=>b.stable-a.stable);heading='Stableford standings';sub='Highest Stableford points wins.'}
+ else if(game.format==='skins'){order.sort((a,b)=>b.skins-a.skins);heading='Skins standings';sub='3–2–1 points per hole, with tied places sharing points.'}
+ else {heading='Match status';sub=standingsText()||'No holes completed yet.'}
+ $('leaderHeading').textContent=heading;$('leaderSub').textContent=sub;
+ $('leaders').innerHTML=order.map((x,r)=>`<div class="leader"><div class="rank">${['🥇','🥈','🥉','4'][r]||r+1}</div><div class="leader-info"><div class="leader-name">${esc(x.p.name)}${x.p.team?` · Team ${x.p.team}`:''}</div><div class="leader-handicap">Handicap ${x.p.handicap} · ${x.p.team?'Pairing '+x.p.team:' '}</div></div><div class="total">${game.format==='stroke_play'?x.gross:game.format==='stableford'?x.stable.toFixed(1):game.format==='skins'?x.skins.toFixed(1):'—'} <small>${game.format==='stroke_play'?'GROSS':game.format==='stableford'?'PTS':game.format==='skins'?'SKINS':''}</small></div></div>`).join('');
+ if(game.format==='singles_match'||game.format==='doubles_match')$('leaders').innerHTML=`<div style="font-size:22px;font-weight:850;color:var(--green);padding:12px 0">${esc(standingsText()||'All square')}</div>`+$('leaders').innerHTML;
+ let header='<thead><tr><th>Hole</th>'+game.players.map(p=>`<th>${esc(p.name)}</th>`).join('')+'</tr></thead>';
+ let body='<tbody>'+game.holes.map((h,i)=>`<tr><td>${i+1}</td>${game.players.map((p,pi)=>`<td class="bold">${h.scores[pi]??'—'}</td>`).join('')}</tr>`).join('')+'</tbody>';
+ $('scoreTable').innerHTML=header+body;
 }
-function renderAll(){renderPlayers();renderCourse();renderScoring();renderLeaderboard()}
-function go(tab){document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.id===tab));document.querySelectorAll('.navbtn').forEach(x=>x.classList.toggle('active',x.dataset.tab===tab));if(tab==='scoring')renderScoring();if(tab==='leaderboard')renderLeaderboard();window.scrollTo(0,0)}
-document.querySelectorAll('.navbtn').forEach(b=>b.addEventListener('click',()=>go(b.dataset.tab)));
-function move(d){currentHole=Math.max(0,Math.min(17,currentHole+d));renderScoring()}
-['prevHole','prevHole2'].forEach(id=>document.getElementById(id).addEventListener('click',()=>move(-1)));
-['nextHole','nextHole2'].forEach(id=>document.getElementById(id).addEventListener('click',()=>move(1)));
-document.getElementById('clearBtn').addEventListener('click',()=>{if(confirm('Clear all 18 holes of scores? Player names, handicaps and course details will stay.')){state.holes.forEach(h=>h.scores=[null,null,null]);save();renderAll();toast('Scores cleared')}});
-document.getElementById('exportBtn').addEventListener('click',()=>{
- const totalsNow=totals();let lines=['Golf Three results','Player,Handicap,Points',...state.players.map((p,i)=>`${JSON.stringify(playerName(i))},${p.handicap},${totalsNow[i].toFixed(1)}`),'','Hole,Par,Stroke Index,'+state.players.map((p,i)=>JSON.stringify(playerName(i))).join(',')];
- state.holes.forEach((h,i)=>lines.push([i+1,h.par,h.si,...h.scores.map(v=>v??'')].join(',')));
- const blob=new Blob([lines.join('\n')],{type:'text/csv'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='golf-three-results.csv';a.click();URL.revokeObjectURL(url);toast('Results exported');
-});
-renderAll();
-const savedGameId=localStorage.getItem(ACTIVE_GAME_KEY);if(savedGameId)loadRoom(savedGameId).catch(e=>{console.warn('Could not restore game room:',e);localStorage.removeItem(ACTIVE_GAME_KEY)});
-if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+$('leaderboardBtn').onclick=()=>{renderLeaderboard();show('leaderboard')};$('backToPlayBtn').onclick=()=>{renderPlay();show('play')};
+function saveCurrent(){
+ const list=readHistory(),idx=list.findIndex(x=>x.id===game.id);game.updatedAt=new Date().toISOString();
+ if(idx>=0)list[idx]=game;else list.unshift(game);writeHistory(list);
+}
+function finishGame(){game.finished=true;game.finishedAt=new Date().toISOString();saveCurrent();renderLeaderboard();toast('Round saved');show('leaderboard')}
+$('finishRoundBtn').onclick=finishGame;$('saveFinishBtn').onclick=()=>{saveCurrent();toast('Round saved')};
+function formatDate(d){try{return new Date(d).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})}catch(e){return ''}}
+function summaryFor(g){
+ const gross=g.players.map((p,i)=>g.holes.reduce((s,h)=>s+(h.scores[i]??0),0));
+ if(g.format==='stroke_play'){const best=Math.min(...gross);return g.players.filter((p,i)=>gross[i]===best).map(p=>p.name).join(' / ')+' · '+best+' gross'}
+ if(g.format==='stableford'){const pts=g.players.map((p,i)=>g.holes.reduce((s,h)=>{if(h.scores[i]===null)return s;const sh=Math.floor(p.handicap/18)+(h.si<=p.handicap%18?1:0);return s+Math.max(0,2+h.par-(h.scores[i]-sh))},0));const best=Math.max(...pts);return g.players.filter((p,i)=>pts[i]===best).map(p=>p.name).join(' / ')+' · '+best+' pts'}
+ if(g.format==='skins'){return g.players.map((p,i)=>({name:p.name,pts:g.holes.reduce((s,h)=>{if(!h.scores.every(v=>v!==null))return s;const vals=g.players.map((pl,j)=>{const sh=Math.floor(pl.handicap/18)+(h.si<=pl.handicap%18?1:0);return Math.max(0,2+h.par-(h.scores[j]-sh))});const v=vals[i],better=vals.filter(x=>x>v).length,tied=vals.filter(x=>x===v).length;let n=0;for(let k=better;k<better+tied;k++)n+=([3,2,1][k]||0);return s+n/tied},0)})).sort((a,b)=>b.pts-a.pts)[0].name+' leads on skins'}
+ return 'Match result: '+g.players.map(p=>p.name).join(' vs ');
+}
+function renderHistory(){
+ const list=readHistory();$('historyList').innerHTML=list.length?list.map(g=>`<div class="history-item"><div class="history-info"><strong>${esc(g.gameName||FORMATS[g.format]?.name||'Golf game')}</strong><small>${esc(FORMATS[g.format]?.name||g.format)} · ${esc(g.course||'Course not set')} · ${formatDate(g.finishedAt||g.createdAt)}</small><div class="notice">${esc(summaryFor(g))}</div></div><button class="secondary small" data-openpast="${g.id}">View</button></div>`).join(''):'<div class="empty">No saved games yet. Start a new game to create your first scorecard.</div>';
+ document.querySelectorAll('[data-openpast]').forEach(b=>b.onclick=()=>openPast(b.dataset.openpast));
+}
+function openPast(id){
+ const g=readHistory().find(x=>x.id===id);if(!g)return;pastGameId=id;$('pastTitle').textContent=g.gameName||FORMATS[g.format]?.name||'Saved game';$('pastMeta').textContent=`${FORMATS[g.format]?.name||g.format} · ${g.course||'Course not set'} · ${formatDate(g.finishedAt||g.createdAt)}`;
+ $('pastSummary').innerHTML=`<p><strong>${esc(summaryFor(g))}</strong></p><p class="notice">${g.players.map(p=>esc(p.name)+' (HCP '+p.handicap+')').join(' · ')}</p>`;
+ $('pastTable').innerHTML='<thead><tr><th>Hole</th><th>Par</th>'+g.players.map(p=>`<th>${esc(p.name)}</th>`).join('')+'</tr></thead><tbody>'+g.holes.map((h,i)=>`<tr><td>${i+1}</td><td>${h.par}</td>${g.players.map((p,pi)=>`<td class="bold">${h.scores[pi]??'—'}</td>`).join('')}</tr>`).join('')+'</tbody>';
+ show('pastGame');
+}
+$('deletePastBtn').onclick=()=>{if(!pastGameId||!confirm('Delete this saved game from this iPhone?'))return;writeHistory(readHistory().filter(g=>g.id!==pastGameId));pastGameId=null;renderHistory();show('history');toast('Game deleted')};
 </script>
-</body></html>
+</body>
+</html>
