@@ -55,19 +55,60 @@ button:active{transform:scale(.985)}
 .rank{width:32px;height:32px;border-radius:11px;background:#eef2ec;display:grid;place-items:center;font-weight:800;color:var(--green)}
 .leader:first-child .rank{background:#fff4d8;color:#926c16}.leader-info{flex:1}.leader-name{font-weight:750}.leader-handicap{font-size:11px;color:var(--muted);margin-top:3px}.total{font-size:22px;font-weight:850;color:var(--green);font-variant-numeric:tabular-nums}.total small{font-size:10px;color:var(--muted);font-weight:600}
 .scorecard{width:100%;border-collapse:collapse;font-size:12px}.scorecard th,.scorecard td{padding:9px 5px;text-align:center;border-bottom:1px solid var(--line)}.scorecard th{color:var(--muted);font-size:10px;text-transform:uppercase}.scorecard td:first-child,.scorecard th:first-child{text-align:left}.scorecard .bold{font-weight:800;color:var(--green)}
-.bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:8px 8px calc(8px + env(safe-area-inset-bottom));z-index:10}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:8px 8px calc(8px + env(safe-area-inset-bottom));z-index:10}
 .navbtn{background:transparent;color:#7a867d;border-radius:12px;padding:7px 3px;min-height:52px;font-size:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
 .navbtn .ico{font-size:19px}.navbtn.active{color:var(--green);background:#eef4ec}
 .notice{font-size:12px;color:var(--muted);line-height:1.5}.empty{padding:18px;text-align:center;color:var(--muted);font-size:13px}
 .toast{position:fixed;left:50%;bottom:95px;transform:translateX(-50%);background:#17231d;color:white;padding:10px 15px;border-radius:99px;font-size:13px;opacity:0;pointer-events:none;transition:.2s;z-index:20}.toast.show{opacity:1}
 @media(min-width:600px){.hole-grid{grid-template-columns:repeat(6,1fr)}.score-row{grid-template-columns:minmax(0,1fr) 90px 90px}}
+
+.lobby-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lobby-grid .card{margin:0}
+.lobby-actions{display:flex;gap:8px;flex-wrap:wrap}
+.lobby-actions button{flex:1}
+.code-display{font-size:27px;font-weight:850;letter-spacing:5px;color:var(--green);text-align:center;padding:13px;background:#eef4ec;border-radius:12px}
+.room-player{display:flex;justify-content:space-between;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
+@media(max-width:430px){.lobby-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <header><div class="brand"><div class="logo">⛳</div><div><h1>Golf Three</h1><p>Three players · 18 holes · one winner</p></div></div></header>
 <main>
 <div id="connectionStatus" class="card" style="padding:10px 14px;font-size:12px;margin-top:0">Connecting to Golf Three…</div>
-<section id="players" class="tab active">
+
+<section id="gameLobby" class="tab active">
+<h2>Golf Three</h2><p class="sub">Start a shared game or join one using a code from the organiser.</p>
+<div id="activeRoom" class="card" style="display:none">
+ <h3>Game room</h3><div class="notice" id="roomDescription">Your game is ready.</div>
+ <div class="code-display" id="roomCode">------</div>
+ <p class="notice" style="text-align:center">Share this code with the other players.</p>
+ <h3>Players joined</h3><div id="roomPlayers"></div>
+ <div class="lobby-actions"><button class="secondary" id="copyCodeBtn">Copy join code</button><button class="danger" id="leaveRoomBtn">Leave room</button></div>
+</div>
+<div class="lobby-grid">
+ <div class="card">
+  <h3>Create a game</h3>
+  <label for="createGameName">Game name</label><input id="createGameName" maxlength="40" value="Golf Three Game">
+  <label for="createGameType" style="margin-top:12px">Game format</label>
+  <select id="createGameType">
+   <option value="three_skins">Three Skins</option><option value="stableford">Stableford</option><option value="stroke_play">Stroke Play</option><option value="singles_match">Singles Match</option><option value="doubles_match">Doubles Match</option>
+  </select>
+  <label for="createPlayerName" style="margin-top:12px">Your name</label><input id="createPlayerName" maxlength="40" placeholder="Your name">
+  <label for="createHandicap" style="margin-top:12px">Your handicap</label><input id="createHandicap" type="number" min="0" max="54" step="1" value="18">
+  <label for="createCourseName" style="margin-top:12px">Course name (optional)</label><input id="createCourseName" maxlength="80" placeholder="Course name">
+  <div class="lobby-actions" style="margin-top:14px"><button id="createGameBtn">Create game</button></div>
+ </div>
+ <div class="card">
+  <h3>Join a game</h3><label for="joinCode">Game code</label><input id="joinCode" maxlength="8" autocapitalize="characters" placeholder="e.g. A7K9P2">
+  <label for="joinPlayerName" style="margin-top:12px">Your name</label><input id="joinPlayerName" maxlength="40" placeholder="Your name">
+  <label for="joinHandicap" style="margin-top:12px">Your handicap</label><input id="joinHandicap" type="number" min="0" max="54" step="1" value="18">
+  <div class="lobby-actions" style="margin-top:14px"><button id="joinGameBtn">Join game</button></div>
+ </div>
+</div>
+<p id="lobbyStatus" class="notice" aria-live="polite" style="margin-top:12px">Create a game or enter a code to join one.</p>
+</section>
+
+<section id="players" class="tab">
 <h2>Players</h2><p class="sub">Add the three players and set their playing handicaps using + and −.</p>
 <div class="card"><h3>Player details</h3><div id="playersForm"></div></div>
 <div class="card"><p class="notice">Handicaps are entered as whole-number playing handicaps. Strokes are allocated using each hole's stroke index.</p></div>
@@ -95,7 +136,8 @@ button:active{transform:scale(.985)}
 </section>
 </main>
 <nav class="bottom">
-<button class="navbtn active" data-tab="players"><span class="ico">👥</span>Players</button>
+<button class="navbtn active" data-tab="gameLobby"><span class="ico">⛳</span>Game</button>
+<button class="navbtn" data-tab="players"><span class="ico">👥</span>Players</button>
 <button class="navbtn" data-tab="course"><span class="ico">🚩</span>Course</button>
 <button class="navbtn" data-tab="scoring"><span class="ico">✏️</span>Scoring</button>
 <button class="navbtn" data-tab="leaderboard"><span class="ico">🏆</span>Leaderboard</button>
@@ -128,6 +170,24 @@ async function connectGolfThree(){
  }
 }
 connectGolfThree();
+
+const ACTIVE_GAME_KEY='golf-three-active-game-v1';
+let activeGame=null, roomChannel=null;
+function lobbyStatus(message,isError=false){const el=document.getElementById('lobbyStatus');el.textContent=message;el.style.color=isError?'#a83d36':'';}
+function makeJoinCode(){const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';const bytes=new Uint8Array(6);crypto.getRandomValues(bytes);return Array.from(bytes,b=>alphabet[b%alphabet.length]).join('');}
+function validPlayerDetails(name,hcp){const n=String(name||'').trim(),h=Number(hcp);if(!n||n.length>40){lobbyStatus('Enter your name (up to 40 characters).',true);return false;}if(!Number.isInteger(h)||h<0||h>54){lobbyStatus('Handicap must be a whole number from 0 to 54.',true);return false;}return true;}
+async function ensureGuest(){if(!guestSession)await connectGolfThree();if(!guestSession?.user?.id)throw new Error('Guest sign-in is not ready. Please wait a moment and try again.');return guestSession.user.id;}
+function showRoom(game,players){activeGame=game;localStorage.setItem(ACTIVE_GAME_KEY,game.id);document.getElementById('activeRoom').style.display='block';document.getElementById('roomCode').textContent=game.join_code;document.getElementById('roomDescription').textContent=`${game.game_name} · ${game.game_type.replaceAll('_',' ')}${game.course_name?' · '+game.course_name:''}`;renderRoomPlayers(players||[]);subscribeRoom();}
+function renderRoomPlayers(players){document.getElementById('roomPlayers').innerHTML=players.length?players.map(p=>`<div class="room-player"><strong>${esc(p.player_name)}</strong><span>Handicap ${p.handicap}${p.team?` · Team ${p.team}`:''}</span></div>`).join(''):'<div class="notice">No players listed yet.</div>';}
+async function loadRoom(gameId){const {data:game,error}=await supabaseClient.from('games').select('*').eq('id',gameId).single();if(error)throw error;const {data:players,error:pe}=await supabaseClient.from('game_players').select('id,player_name,handicap,team,user_id').eq('game_id',gameId).order('joined_at');if(pe)throw pe;showRoom(game,players);}
+function subscribeRoom(){if(roomChannel){supabaseClient.removeChannel(roomChannel);roomChannel=null;}if(!activeGame)return;roomChannel=supabaseClient.channel('room-'+activeGame.id).on('postgres_changes',{event:'*',schema:'public',table:'game_players',filter:'game_id=eq.'+activeGame.id},async()=>{try{const {data,error}=await supabaseClient.from('game_players').select('id,player_name,handicap,team,user_id').eq('game_id',activeGame.id).order('joined_at');if(!error)renderRoomPlayers(data||[]);}catch(e){console.error(e);}}).subscribe();}
+async function createGame(){const button=document.getElementById('createGameBtn');button.disabled=true;button.textContent='Creating…';try{const userId=await ensureGuest();const name=document.getElementById('createPlayerName').value.trim();const handicap=Number(document.getElementById('createHandicap').value);if(!validPlayerDetails(name,handicap))return;const gameName=document.getElementById('createGameName').value.trim()||'Golf Three Game';const gameType=document.getElementById('createGameType').value;const courseName=document.getElementById('createCourseName').value.trim()||null;let game=null,lastError=null;for(let i=0;i<4;i++){const {data,error}=await supabaseClient.from('games').insert({owner_id:userId,game_name:gameName,game_type:gameType,join_code:makeJoinCode(),course_name:courseName,status:'in_progress'}).select('*').single();if(!error){game=data;break;}lastError=error;if(error.code!=='23505')throw error;}if(!game)throw lastError||new Error('Could not create a unique join code.');const {error:playerError}=await supabaseClient.from('game_players').insert({game_id:game.id,user_id:userId,player_name:name,handicap});if(playerError)throw playerError;const rows=state.holes.map((h,i)=>({game_id:game.id,hole_number:i+1,par:h.par,stroke_index:h.si}));const {error:holeError}=await supabaseClient.from('game_holes').insert(rows);if(holeError)throw holeError;await loadRoom(game.id);lobbyStatus('Game created. Share the code so the others can join.');}catch(e){console.error('Create game:',e);lobbyStatus('Could not create game: '+(e.message||'Unknown error'),true);}finally{button.disabled=false;button.textContent='Create game';}}
+async function joinGame(){const button=document.getElementById('joinGameBtn');button.disabled=true;button.textContent='Joining…';try{await ensureGuest();const code=document.getElementById('joinCode').value.trim().toUpperCase();const name=document.getElementById('joinPlayerName').value.trim();const handicap=Number(document.getElementById('joinHandicap').value);if(!/^[A-Z0-9]{6}$/.test(code)){lobbyStatus('Enter the six-character game code.',true);return;}if(!validPlayerDetails(name,handicap))return;const {data:playerId,error}=await supabaseClient.rpc('join_golf_game',{p_join_code:code,p_player_name:name,p_handicap:handicap});if(error)throw error;if(!playerId)throw new Error('The game did not return a player record.');const {data:membership,error:me}=await supabaseClient.from('game_players').select('game_id').eq('id',playerId).eq('user_id',guestSession.user.id).single();if(me)throw me;await loadRoom(membership.game_id);lobbyStatus('You have joined the game. The organiser can see you in the room.');}catch(e){console.error('Join game:',e);lobbyStatus('Could not join game: '+(e.message||'Check the code and try again.'),true);}finally{button.disabled=false;button.textContent='Join game';}}
+document.getElementById('createGameBtn').addEventListener('click',createGame);
+document.getElementById('joinGameBtn').addEventListener('click',joinGame);
+document.getElementById('copyCodeBtn').addEventListener('click',async()=>{if(!activeGame)return;try{await navigator.clipboard.writeText(activeGame.join_code);lobbyStatus('Join code copied. Send it to the other players.');}catch(e){lobbyStatus('Your join code is '+activeGame.join_code);}});
+document.getElementById('leaveRoomBtn').addEventListener('click',()=>{if(!confirm('Hide this game room on this iPhone? You will remain a member of the game.'))return;activeGame=null;localStorage.removeItem(ACTIVE_GAME_KEY);document.getElementById('activeRoom').style.display='none';if(roomChannel){supabaseClient.removeChannel(roomChannel);roomChannel=null;}lobbyStatus('You left the room view. You can rejoin using the game code.');});
+
 const KEY='golf-three-pwa-v1';
 const defaultState=()=>({players:[{name:'Player 1',handicap:18},{name:'Player 2',handicap:18},{name:'Player 3',handicap:18}],holes:Array.from({length:18},(_,i)=>({par:4,si:i+1,scores:[null,null,null]}))});
 let state=load(), currentHole=0;
@@ -198,6 +258,7 @@ document.getElementById('exportBtn').addEventListener('click',()=>{
  const blob=new Blob([lines.join('\n')],{type:'text/csv'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='golf-three-results.csv';a.click();URL.revokeObjectURL(url);toast('Results exported');
 });
 renderAll();
+const savedGameId=localStorage.getItem(ACTIVE_GAME_KEY);if(savedGameId)loadRoom(savedGameId).catch(e=>{console.warn('Could not restore game room:',e);localStorage.removeItem(ACTIVE_GAME_KEY)});
 if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script>
 </body></html>
