@@ -11,6 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>Golf Three</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--green:#123c2c;--green2:#1e6045;--lime:#d8edb5;--cream:#f5f5ef;--ink:#17231d;--muted:#69766e;--line:#e2e7df;--white:#fff;--gold:#c69a35;--red:#a83d36}
 *{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:calc(82px + env(safe-area-inset-bottom))}
@@ -65,6 +66,7 @@ button:active{transform:scale(.985)}
 <body>
 <header><div class="brand"><div class="logo">⛳</div><div><h1>Golf Three</h1><p>Three players · 18 holes · one winner</p></div></div></header>
 <main>
+<div id="connectionStatus" class="card" style="padding:10px 14px;font-size:12px;margin-top:0">Connecting to Golf Three…</div>
 <section id="players" class="tab active">
 <h2>Players</h2><p class="sub">Add the three players and set their playing handicaps using + and −.</p>
 <div class="card"><h3>Player details</h3><div id="playersForm"></div></div>
@@ -100,6 +102,32 @@ button:active{transform:scale(.985)}
 </nav>
 <div class="toast" id="toast"></div>
 <script>
+const SUPABASE_URL='https://ivrewmvgqusimgfixvtj.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_A-QFrrHgUOKn87utgBOg6g_8uFaHLn4';
+const supabaseClient = window.supabase?.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+let guestSession = null;
+async function connectGolfThree(){
+ const status=document.getElementById('connectionStatus');
+ try{
+  if(!supabaseClient) throw new Error('Could not load the connection library. Check your internet connection.');
+  const {data:sessionData,error:sessionError}=await supabaseClient.auth.getSession();
+  if(sessionError) throw sessionError;
+  if(sessionData.session){
+   guestSession=sessionData.session;
+  }else{
+   const {data,error}=await supabaseClient.auth.signInAnonymously();
+   if(error) throw error;
+   guestSession=data.session;
+  }
+  status.textContent='✓ Connected to Golf Three · Guest session ready';
+  status.style.color='#1e6045';
+ }catch(error){
+  status.textContent='Connection unavailable · Your scores are still saved on this iPhone. '+(error.message||'');
+  status.style.color='#a83d36';
+  console.error('Golf Three connection:',error);
+ }
+}
+connectGolfThree();
 const KEY='golf-three-pwa-v1';
 const defaultState=()=>({players:[{name:'Player 1',handicap:18},{name:'Player 2',handicap:18},{name:'Player 3',handicap:18}],holes:Array.from({length:18},(_,i)=>({par:4,si:i+1,scores:[null,null,null]}))});
 let state=load(), currentHole=0;
