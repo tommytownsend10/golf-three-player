@@ -39,7 +39,7 @@ button.secondary{background:#edf2ec;color:var(--green)}button.danger{background:
 .leader-info{flex:1}.leader-name{font-weight:750}.leader-handicap{font-size:11px;color:var(--muted);margin-top:3px}.total{font-size:20px;font-weight:850;color:var(--green);font-variant-numeric:tabular-nums}.total small{font-size:10px;color:var(--muted);font-weight:600}
 .scorecard{width:100%;border-collapse:collapse;font-size:12px}.scorecard th,.scorecard td{padding:9px 5px;text-align:center;border-bottom:1px solid var(--line)}.scorecard th{color:var(--muted);font-size:10px;text-transform:uppercase}.scorecard td:first-child,.scorecard th:first-child{text-align:left}.scorecard .bold{font-weight:800;color:var(--green)}
 .notice{font-size:12px;color:var(--muted);line-height:1.5}.empty{padding:18px;text-align:center;color:var(--muted);font-size:13px}
-.hole-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.hole-setup{border:1px solid var(--line);border-radius:12px;padding:10px;background:#fcfdfa}.hole-setup strong{display:block;font-size:13px;margin-bottom:7px}.hole-setup input{min-height:36px;padding:6px;text-align:center}
+.hole-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.course-hole-row{display:grid;grid-template-columns:70px 1fr 1fr;gap:10px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}.course-hole-row:first-child{border-top:0}.course-hole-row strong{font-size:14px}.course-hole-field label{margin:0 0 5px}.course-hole-field input{min-height:38px;text-align:center;padding:5px}.course-stepper{display:grid;grid-template-columns:34px 1fr 34px;gap:4px}.course-stepper button{min-height:38px;padding:3px;font-size:20px}.course-stepper input{min-width:0}.hole-setup{border:1px solid var(--line);border-radius:12px;padding:10px;background:#fcfdfa}.hole-setup strong{display:block;font-size:13px;margin-bottom:7px}.hole-setup input{min-height:36px;padding:6px;text-align:center}
 .stepper{display:grid;grid-template-columns:34px 1fr 34px;gap:4px;align-items:center}.stepper button{min-height:36px;padding:3px;font-size:20px}.stepper output{display:grid;place-items:center;min-height:36px;border:1px solid var(--line);border-radius:9px;font-weight:750}
 .history-item{padding:13px 0;border-top:1px solid var(--line);display:flex;gap:10px;align-items:center}.match-win{background:#e4f3e7!important;color:#155b2d!important;font-weight:850}.match-draw{background:#fff0d9!important;color:#895500!important;font-weight:850}.scorecell-main{font-weight:800}.scorecell-sub{display:block;font-size:10px;color:var(--muted);margin-top:3px}.score-total{font-weight:850;background:#f0f5ee}.library-actions{display:flex;gap:8px;flex-wrap:wrap}.library-actions button{flex:1}.history-item:first-child{border-top:0}.history-info{flex:1}.history-info strong{display:block}.history-info small{color:var(--muted);font-size:11px}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#17231d;color:white;padding:10px 15px;border-radius:99px;font-size:13px;opacity:0;pointer-events:none;transition:.2s;z-index:20}.toast.show{opacity:1}
@@ -67,9 +67,13 @@ button.secondary{background:#edf2ec;color:var(--green)}button.danger{background:
 </section>
 <section id="coursesLibrary" class="screen">
 <h2>Courses</h2><p class="sub">Save courses with their pars and stroke indexes for future rounds.</p>
-<div class="card"><h3>Add a course</h3><label for="libraryCourseName">Course name</label><input id="libraryCourseName" maxlength="70" placeholder="Course name"><label for="libraryCourseHoles">Holes</label><select id="libraryCourseHoles"><option value="18">18 holes</option><option value="9">9 holes</option></select><div class="btnrow"><button id="addLibraryCourseBtn">Add course</button></div></div>
+<div class="card"><h3>Add a course</h3><label for="libraryCourseName">Course name</label><input id="libraryCourseName" maxlength="70" placeholder="Course name"><label for="libraryCourseHoles">Holes</label><select id="libraryCourseHoles"><option value="18">18 holes</option><option value="9">9 holes</option></select><div class="btnrow"><button id="addLibraryCourseBtn">Set up course</button></div></div>
 <div class="card"><h3>Saved courses</h3><div id="libraryCoursesList"></div></div>
 <div class="btnrow"><button class="secondary" data-go="home">Back home</button></div>
+</section>
+<section id="courseEditor" class="screen">
+<h2 id="courseEditorTitle">Course setup</h2><p class="sub">Enter the par and stroke index for each hole. Use the + and − buttons or type a number.</p>
+<div class="card"><div id="courseEditorRows"></div><div class="btnrow"><button class="secondary" id="cancelCourseEditorBtn">Cancel</button><button id="saveCourseEditorBtn">Save course</button></div></div>
 </section>
 <section id="formats" class="screen">
 <h2>Choose your game</h2><p class="sub">Select the format you want to play.</p>
@@ -129,7 +133,6 @@ const PLAYERS_KEY='golf-life-players-v1';
 const COURSES_KEY='golf-life-courses-v1';
 const readStore=(key)=>{try{return JSON.parse(localStorage.getItem(key)||'[]')}catch(e){return[]}};
 const writeStore=(key,value)=>localStorage.setItem(key,JSON.stringify(value));
-let editingCourseId=null;
 const FORMATS={
  skins:{name:'Skins',desc:'Three players. Earn 3–2–1 points on each hole, with ties sharing the points.'},
  stableford:{name:'Stableford',desc:'Any number of players. Stableford points and gross scores.'},
@@ -137,7 +140,7 @@ const FORMATS={
  singles_match:{name:'Singles Match',desc:'Two players. Best Stableford score wins each hole.'},
  doubles_match:{name:'Doubles Match',desc:'Four players in two teams. Best Stableford score from each team wins each hole.'}
 };
-let game=null, holeIndex=0, pastGameId=null;
+let game=null, holeIndex=0, pastGameId=null, courseDraft=null, editingCourseId=null;
 const $=id=>document.getElementById(id);
 function readHistory(){try{return JSON.parse(localStorage.getItem(HISTORY_KEY)||'[]')}catch(e){return[]}}
 function writeHistory(list){localStorage.setItem(HISTORY_KEY,JSON.stringify(list))}
@@ -164,8 +167,8 @@ $('addLibraryCourseBtn').onclick=()=>{
  if(!name){toast('Enter a course name');return}
  const list=readStore(COURSES_KEY);
  if(list.some(c=>c.name.toLowerCase()===name.toLowerCase())){toast('That course is already saved');return}
- list.push({id:'c'+Date.now()+Math.random().toString(16).slice(2),name,holes:Array.from({length:count},(_,i)=>({par:4,si:i+1}))});
- writeStore(COURSES_KEY,list);$('libraryCourseName').value='';renderCoursesLibrary();toast('Course saved');
+ courseDraft={id:'c'+Date.now()+Math.random().toString(16).slice(2),name,holes:Array.from({length:count},(_,i)=>({par:4,si:i+1}))};
+ editingCourseId=null;$('libraryCourseName').value='';renderCourseEditor();show('courseEditor');
 };
 function renderPlayersLibrary(){
  const list=readStore(PLAYERS_KEY);
@@ -180,12 +183,21 @@ function renderCoursesLibrary(){
  document.querySelectorAll('[data-delete-course]').forEach(b=>b.onclick=()=>{if(!confirm('Delete this saved course?'))return;writeStore(COURSES_KEY,readStore(COURSES_KEY).filter(c=>c.id!==b.dataset.deleteCourse));renderCoursesLibrary()});
 }
 function editLibraryCourse(id){
- const list=readStore(COURSES_KEY),c=list.find(x=>x.id===id);if(!c)return;
- const newName=prompt('Course name',c.name);if(newName===null)return;if(!newName.trim()){toast('Course name cannot be blank');return}
- c.name=newName.trim();
- for(let i=0;i<c.holes.length;i++){const par=prompt('Hole '+(i+1)+' par (3–6)',c.holes[i].par);if(par===null)return;const si=prompt('Hole '+(i+1)+' stroke index (1–'+c.holes.length+')',c.holes[i].si);if(si===null)return;const pn=Number(par),sn=Number(si);if(!Number.isInteger(pn)||pn<3||pn>6||!Number.isInteger(sn)||sn<1||sn>c.holes.length){toast('Invalid par or stroke index');return}c.holes[i]={par:pn,si:sn};}
- writeStore(COURSES_KEY,list);renderCoursesLibrary();toast('Course updated');
+ const c=readStore(COURSES_KEY).find(x=>x.id===id);if(!c)return;
+ editingCourseId=id;courseDraft=JSON.parse(JSON.stringify(c));renderCourseEditor();show('courseEditor');
 }
+function renderCourseEditor(){
+ $('courseEditorTitle').textContent=editingCourseId?'Edit '+courseDraft.name:'Set up '+courseDraft.name;
+ $('courseEditorRows').innerHTML=courseDraft.holes.map((h,i)=>`<div class="course-hole-row"><strong>Hole ${i+1}</strong><div class="course-hole-field"><label>Par</label><div class="course-stepper"><button type="button" class="secondary" data-course-step="par" data-hole="${i}" data-delta="-1">−</button><input type="number" min="3" max="6" step="1" data-course-value="par" data-hole="${i}" value="${h.par}"><button type="button" class="secondary" data-course-step="par" data-hole="${i}" data-delta="1">+</button></div></div><div class="course-hole-field"><label>Stroke index</label><div class="course-stepper"><button type="button" class="secondary" data-course-step="si" data-hole="${i}" data-delta="-1">−</button><input type="number" min="1" max="${courseDraft.holes.length}" step="1" data-course-value="si" data-hole="${i}" value="${h.si}"><button type="button" class="secondary" data-course-step="si" data-hole="${i}" data-delta="1">+</button></div></div></div>`).join('');
+ document.querySelectorAll('[data-course-value]').forEach(el=>el.onchange=()=>{const i=+el.dataset.hole,k=el.dataset.courseValue,v=Number(el.value),max=k==='par'?6:courseDraft.holes.length,min=k==='par'?3:1;if(!Number.isInteger(v)||v<min||v>max){el.value=courseDraft.holes[i][k];toast(k==='par'?'Par must be 3–6':'Stroke index is outside the hole range');return}courseDraft.holes[i][k]=v;});
+ document.querySelectorAll('[data-course-step]').forEach(btn=>btn.onclick=()=>{const i=+btn.dataset.hole,k=btn.dataset.courseStep,min=k==='par'?3:1,max=k==='par'?6:courseDraft.holes.length;courseDraft.holes[i][k]=Math.max(min,Math.min(max,courseDraft.holes[i][k]+Number(btn.dataset.delta)));renderCourseEditor();});
+}
+$('cancelCourseEditorBtn').onclick=()=>{courseDraft=null;editingCourseId=null;renderCoursesLibrary();show('coursesLibrary')};
+$('saveCourseEditorBtn').onclick=()=>{
+ const vals=[...document.querySelectorAll('[data-course-value]')];for(const el of vals){const i=+el.dataset.hole,k=el.dataset.courseValue,v=Number(el.value),max=k==='par'?6:courseDraft.holes.length,min=k==='par'?3:1;if(!Number.isInteger(v)||v<min||v>max){toast('Please enter valid pars and stroke indexes');el.focus();return}courseDraft.holes[i][k]=v;}
+ const list=readStore(COURSES_KEY);if(editingCourseId){const idx=list.findIndex(c=>c.id===editingCourseId);if(idx<0){toast('Course not found');return}list[idx]=courseDraft;}else{if(list.some(c=>c.name.toLowerCase()===courseDraft.name.toLowerCase())){toast('That course is already saved');return}list.push(courseDraft)}
+ writeStore(COURSES_KEY,list);courseDraft=null;editingCourseId=null;renderCoursesLibrary();show('coursesLibrary');toast('Course saved');
+};
 $('formatChoices').innerHTML=Object.entries(FORMATS).map(([key,f])=>`<button class="home-action secondary" style="width:100%;margin:8px 0;text-align:left" data-format="${key}"><span style="font-size:16px;font-weight:750;opacity:1">${f.name}</span><span>${f.desc}</span></button>`).join('');
 document.querySelectorAll('[data-format]').forEach(b=>b.onclick=()=>beginSetup(b.dataset.format));
 function beginSetup(format){
