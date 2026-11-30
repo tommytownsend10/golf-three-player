@@ -131,6 +131,7 @@ button.secondary{background:#edf2ec;color:var(--green)}button.danger{background:
 const HISTORY_KEY='golf-life-games-v1';
 const PLAYERS_KEY='golf-life-players-v1';
 const COURSES_KEY='golf-life-courses-v1';
+const ACTIVE_GAME_KEY='golf-life-active-session-v1';
 const readStore=(key)=>{try{return JSON.parse(localStorage.getItem(key)||'[]')}catch(e){return[]}};
 const writeStore=(key,value)=>localStorage.setItem(key,JSON.stringify(value));
 const FORMATS={
@@ -140,16 +141,16 @@ const FORMATS={
  singles_match:{name:'Singles Match',desc:'Two players. Best Stableford score wins each hole.'},
  doubles_match:{name:'Doubles Match',desc:'Four players in two teams. Best Stableford score from each team wins each hole.'}
 };
-let game=null, holeIndex=0, pastGameId=null, courseDraft=null, editingCourseId=null;
+let game=null, holeIndex=0, pastGameId=null, courseDraft=null, editingCourseId=null, activeSessionEnabled=false;
 const $=id=>document.getElementById(id);
 function readHistory(){try{return JSON.parse(localStorage.getItem(HISTORY_KEY)||'[]')}catch(e){return[]}}
 function writeHistory(list){localStorage.setItem(HISTORY_KEY,JSON.stringify(list))}
 function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1700)}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id));window.scrollTo(0,0)}
+function show(id){if(id==='home')clearActiveSession();document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id));window.scrollTo(0,0)}
 function goBack(id){show(id)}
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.go)));
-$('newGameBtn').onclick=()=>show('formats');
+$('newGameBtn').onclick=()=>{clearActiveSession();game=null;show('formats')};
 $('previousGamesBtn').onclick=()=>{renderHistory();show('history')};
 $('playersLibraryBtn').onclick=()=>{renderPlayersLibrary();show('playersLibrary')};
 $('coursesLibraryBtn').onclick=()=>{renderCoursesLibrary();show('coursesLibrary')};
@@ -243,7 +244,7 @@ function renderCourseSetup(){
  updateParTotal();
 }
 function updateParTotal(){$('parTotal').textContent='Par '+game.holes.reduce((s,h)=>s+h.par,0)}
-$('startRoundBtn').onclick=()=>{holeIndex=0;saveCurrent();renderPlay();show('play')};
+$('startRoundBtn').onclick=()=>{holeIndex=0;saveCurrent();renderPlay();show('play');saveActiveSession()};
 function strokes(player,h){const hc=Math.max(0,Number(player.handicap)||0);return Math.floor(hc/18)+(h.si<=hc%18?1:0)}
 function netScore(pi,h){return h.scores[pi]===null?null:h.scores[pi]-strokes(game.players[pi],h)}
 function stableford(pi,h){const n=netScore(pi,h);return n===null?null:Math.max(0,2+(h.par-n))}
@@ -266,13 +267,13 @@ function holeAward(h){
 function renderPlay(){
  const h=game.holes[holeIndex];$('holeTitle').textContent=`Hole ${holeIndex+1}`;$('holeInfo').textContent=`Par ${h.par} · Stroke index ${h.si}`;$('holeProgress').style.width=`${(game.holes.filter(holeComplete).length/game.holes.length)*100}%`;
  $('scoreInputs').innerHTML=game.players.map((p,i)=>{const gross=h.scores[i],net=gross===null?'—':gross-strokes(p,h);return `<div class="score-row"><div><div class="score-name">${esc(p.name)}${p.team?` · Team ${p.team}`:''}</div><div class="score-meta">${strokes(p,h)} handicap stroke${strokes(p,h)===1?'':'s'} · Stableford ${gross===null?'—':stableford(i,h)}</div></div><input type="number" inputmode="numeric" min="1" max="20" placeholder="—" data-score="${i}" value="${gross??''}"><div class="net">${net}</div></div>`}).join('');
- document.querySelectorAll('[data-score]').forEach(el=>el.onchange=()=>{const i=+el.dataset.score,v=el.value.trim();game.holes[holeIndex].scores[i]=v===''?null:Math.max(1,Math.min(20,Math.round(Number(v))));saveCurrent();renderPlay()});
+ document.querySelectorAll('[data-score]').forEach(el=>el.onchange=()=>{const i=+el.dataset.score,v=el.value.trim();game.holes[holeIndex].scores[i]=v===''?null:Math.max(1,Math.min(20,Math.round(Number(v))));saveCurrent();saveActiveSession();renderPlay()});
  const award=holeAward(h);if(game.format==='skins')$('holePoints').innerHTML=award?award.map((v,i)=>`<span>${esc(game.players[i].name)}: ${v} skins pts</span>`).join(''):'<span>Enter all scores to award skins points</span>';
  else if(game.format==='singles_match'||game.format==='doubles_match')$('holePoints').innerHTML=award?`<span>${award.label}</span>`:'<span>Enter all scores to decide this hole</span>';
  else $('holePoints').innerHTML=game.players.map((p,i)=>`<span>${esc(p.name)}: ${h.scores[i]===null?'—':stableford(i,h)+' pts'}</span>`).join('');
  $('prevHole').disabled=holeIndex===0;$('nextHole').disabled=holeIndex===game.holes.length-1;
 }
-$('prevHole').onclick=()=>{holeIndex=Math.max(0,holeIndex-1);renderPlay()};$('nextHole').onclick=()=>{holeIndex=Math.min(game.holes.length-1,holeIndex+1);renderPlay()};
+$('prevHole').onclick=()=>{holeIndex=Math.max(0,holeIndex-1);saveActiveSession();renderPlay()};$('nextHole').onclick=()=>{holeIndex=Math.min(game.holes.length-1,holeIndex+1);saveActiveSession();renderPlay()};
 function grossTotals(){return game.players.map((p,i)=>game.holes.reduce((s,h)=>s+(h.scores[i]??0),0))}
 function stablefordTotals(){return game.players.map((p,i)=>game.holes.reduce((s,h)=>s+(stableford(i,h)??0),0))}
 function skinsTotals(){return game.players.map((p,i)=>game.holes.reduce((s,h)=>s+((holeAward(h)||[])[i]||0),0))}
@@ -323,9 +324,29 @@ function renderLeaderboard(){
 }
 $('leaderboardBtn').onclick=()=>{renderLeaderboard();show('leaderboard')};$('backToPlayBtn').onclick=()=>{renderPlay();show('play')};
 function saveCurrent(){
+ if(!game)return;
  const list=readHistory(),idx=list.findIndex(x=>x.id===game.id);game.updatedAt=new Date().toISOString();
  if(idx>=0)list[idx]=game;else list.unshift(game);writeHistory(list);
 }
+function saveActiveSession(){
+ if(!game||!game.id||!Array.isArray(game.holes)||!game.holes.length)return;
+ try{activeSessionEnabled=true;localStorage.setItem(ACTIVE_GAME_KEY,JSON.stringify({gameId:game.id,holeIndex:holeIndex,game:game,savedAt:new Date().toISOString()}));}catch(e){console.warn('Could not save active round position',e)}
+}
+function clearActiveSession(){activeSessionEnabled=false;try{localStorage.removeItem(ACTIVE_GAME_KEY)}catch(e){}}
+function restoreActiveSession(){
+ try{
+  const raw=localStorage.getItem(ACTIVE_GAME_KEY);if(!raw)return;
+  const session=JSON.parse(raw);if(!session||!session.game||!Array.isArray(session.game.holes)||!session.game.holes.length)return;
+  game=JSON.parse(JSON.stringify(session.game));
+  if(!game||!Array.isArray(game.holes)||!game.holes.length){clearActiveSession();return}
+  holeIndex=Math.max(0,Math.min(game.holes.length-1,Number(session.holeIndex)||0));
+  game.finished=false;activeSessionEnabled=true;saveCurrent();renderPlay();
+  document.querySelectorAll('.screen').forEach(screen=>screen.classList.toggle('active',screen.id==='play'));
+  toast(`Round restored — Hole ${holeIndex+1}`);
+ }catch(e){console.warn('Could not restore active round',e);clearActiveSession()}
+}
+window.addEventListener('pagehide',()=>{if(game&&activeSessionEnabled){saveCurrent();saveActiveSession()}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&game&&activeSessionEnabled){saveCurrent();saveActiveSession()}});
 function finishGame(){game.finished=true;game.finishedAt=new Date().toISOString();saveCurrent();renderLeaderboard();toast('Round saved');show('leaderboard')}
 $('finishRoundBtn').onclick=finishGame;$('saveFinishBtn').onclick=()=>{saveCurrent();toast('Round saved')};
 function formatDate(d){try{return new Date(d).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})}catch(e){return ''}}
@@ -346,7 +367,9 @@ function openPast(id){
  $('pastTable').innerHTML='<thead><tr><th>Hole</th><th>Par</th>'+g.players.map(p=>`<th>${esc(p.name)}</th>`).join('')+'</tr></thead><tbody>'+g.holes.map((h,i)=>`<tr><td>${i+1}</td><td>${h.par}</td>${g.players.map((p,pi)=>`<td class="bold">${h.scores[pi]??'—'}</td>`).join('')}</tr>`).join('')+'</tbody>';
  show('pastGame');
 }
-$('continuePastBtn').onclick=()=>{if(!pastGameId)return;const saved=readHistory().find(g=>g.id===pastGameId);if(!saved){toast('Saved game not found');return}game=JSON.parse(JSON.stringify(saved));game.finished=false;holeIndex=Math.max(0,game.holes.findIndex(h=>!holeComplete(h)));saveCurrent();renderPlay();show('play');toast('Game loaded — you can continue scoring')};
+$('continuePastBtn').onclick=()=>{if(!pastGameId)return;const saved=readHistory().find(g=>g.id===pastGameId);if(!saved){toast('Saved game not found');return}game=JSON.parse(JSON.stringify(saved));game.finished=false;holeIndex=Math.max(0,game.holes.findIndex(h=>!holeComplete(h)));saveCurrent();renderPlay();show('play');saveActiveSession();toast('Game loaded — you can continue scoring')};
+// Restore an in-progress round after an unexpected browser or iPhone reload.
+restoreActiveSession();
 $('deletePastBtn').onclick=()=>{if(!pastGameId||!confirm('Delete this saved game from this iPhone?'))return;writeHistory(readHistory().filter(g=>g.id!==pastGameId));pastGameId=null;renderHistory();show('history');toast('Game deleted')};
 </script>
 </body>
