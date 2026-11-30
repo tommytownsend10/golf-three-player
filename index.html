@@ -110,7 +110,7 @@ button.secondary{background:#edf2ec;color:var(--green)}button.danger{background:
 <h2>Leaderboard</h2><p class="sub" id="leaderSub">Current standings.</p>
 <div class="card"><div class="hole-head"><h3 id="leaderHeading">Current standings</h3><span class="pill" id="completedCount">0 / 18 complete</span></div><div class="progress"><div id="roundProgress" style="width:0%"></div></div><div id="leaders"></div></div>
 <div class="card"><h3>Scorecard</h3><div style="overflow-x:auto"><table class="scorecard" id="scoreTable"></table></div></div>
-<div class="btnrow"><button class="secondary" id="backToPlayBtn">Back to scoring</button><button id="saveFinishBtn">Save round</button></div>
+<div class="btnrow"><button class="secondary" id="shareLeaderboardBtn">Share leaderboard image</button></div><div class="btnrow"><button class="secondary" id="backToPlayBtn">Back to scoring</button><button id="saveFinishBtn">Save round</button></div>
 <div class="btnrow"><button class="secondary" data-go="home">Home</button></div>
 </section>
 
@@ -121,8 +121,9 @@ button.secondary{background:#edf2ec;color:var(--green)}button.danger{background:
 
 <section id="pastGame" class="screen">
 <h2 id="pastTitle">Saved game</h2><p class="sub" id="pastMeta"></p>
-<div class="card"><div id="pastSummary"></div></div>
-<div class="card"><h3>Scorecard</h3><div style="overflow-x:auto"><table class="scorecard" id="pastTable"></table></div></div>
+<div class="card"><div class="hole-head"><h3 id="pastLeaderHeading">Leaderboard</h3><span class="pill" id="pastCompletedCount"></span></div><p class="notice" id="pastLeaderSub"></p><div id="pastLeaders"></div></div>
+<div class="card"><h3>Full scorecard</h3><div style="overflow-x:auto"><table class="scorecard" id="pastTable"></table></div></div>
+<div class="btnrow"><button class="secondary" id="sharePastLeaderboardBtn">Share leaderboard image</button></div>
 <div class="btnrow"><button id="continuePastBtn">Load game & continue</button></div><div class="btnrow"><button class="secondary" data-go="history">Back to previous games</button><button class="danger" id="deletePastBtn">Delete game</button></div>
 </section>
 </main>
@@ -362,11 +363,50 @@ function renderHistory(){
  document.querySelectorAll('[data-openpast]').forEach(b=>b.onclick=()=>openPast(b.dataset.openpast));
 }
 function openPast(id){
- const g=readHistory().find(x=>x.id===id);if(!g)return;pastGameId=id;$('pastTitle').textContent=g.gameName||FORMATS[g.format]?.name||'Saved game';$('pastMeta').textContent=`${FORMATS[g.format]?.name||g.format} · ${g.course||'Course not set'} · ${formatDate(g.finishedAt||g.createdAt)}`;
- $('pastSummary').innerHTML=`<p><strong>${esc(summaryFor(g))}</strong></p><p class="notice">${g.players.map(p=>esc(p.name)+' (HCP '+p.handicap+')').join(' · ')}</p>`;
- $('pastTable').innerHTML='<thead><tr><th>Hole</th><th>Par</th>'+g.players.map(p=>`<th>${esc(p.name)}</th>`).join('')+'</tr></thead><tbody>'+g.holes.map((h,i)=>`<tr><td>${i+1}</td><td>${h.par}</td>${g.players.map((p,pi)=>`<td class="bold">${h.scores[pi]??'—'}</td>`).join('')}</tr>`).join('')+'</tbody>';
+ const g=readHistory().find(x=>x.id===id);if(!g)return;pastGameId=id;
+ $('pastTitle').textContent=g.gameName||FORMATS[g.format]?.name||'Saved game';
+ $('pastMeta').textContent=`${FORMATS[g.format]?.name||g.format} · ${g.course||'Course not set'} · ${formatDate(g.finishedAt||g.createdAt)}`;
+ const previousGame=game;game=JSON.parse(JSON.stringify(g));
+ renderLeaderboard();
+ $('pastLeaderHeading').textContent=$('leaderHeading').textContent;
+ $('pastLeaderSub').textContent=$('leaderSub').textContent;
+ $('pastCompletedCount').textContent=$('completedCount').textContent;
+ $('pastLeaders').innerHTML=$('leaders').innerHTML;
+ $('pastTable').innerHTML=$('scoreTable').innerHTML;
+ game=previousGame;
  show('pastGame');
 }
+function leaderboardPng(sourceGame){
+ const g=sourceGame,canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+ const width=1100,pad=48,rowH=42,players=g.players.length,holes=g.holes.length;
+ const title=g.gameName||FORMATS[g.format]?.name||'Golf Life';
+ const tableWidth=1000,firstCol=100,parCol=75,siCol=75,playerCol=(tableWidth-firstCol-parCol-siCol)/players;
+ const height=250+players*76+120+(holes+1)*rowH+80;
+ canvas.width=width;canvas.height=height;
+ ctx.fillStyle='#f5f5ef';ctx.fillRect(0,0,width,height);
+ ctx.fillStyle='#123c2c';ctx.fillRect(0,0,width,150);
+ ctx.fillStyle='#ffffff';ctx.font='bold 42px -apple-system,Arial';ctx.fillText('GOLF LIFE',pad,62);
+ ctx.font='bold 28px -apple-system,Arial';ctx.fillText(title,pad,112);
+ ctx.fillStyle='#17231d';ctx.font='22px -apple-system,Arial';ctx.fillText(`${g.course||'Course not set'}  ·  ${FORMATS[g.format]?.name||g.format}  ·  ${formatDate(g.finishedAt||g.createdAt)}`,pad,190);
+ const gross=g.players.map((p,i)=>g.holes.reduce((a,h)=>a+(h.scores[i]||0),0));
+ const pts=g.players.map((p,i)=>g.holes.reduce((a,h)=>a+(h.scores[i]===null?0:Math.max(0,2+h.par-(h.scores[i]-(Math.floor(p.handicap/18)+(h.si<=p.handicap%18?1:0))))),0));
+ let y=240;
+ g.players.forEach((p,i)=>{ctx.fillStyle='#ffffff';ctx.fillRect(pad,y,tableWidth,62);ctx.fillStyle='#123c2c';ctx.font='bold 25px -apple-system,Arial';ctx.fillText(p.name,pad+18,y+28);ctx.fillStyle='#69766e';ctx.font='18px -apple-system,Arial';ctx.fillText(`Handicap ${p.handicap}${p.team?' · Team '+p.team:''}`,pad+18,y+51);ctx.fillStyle='#123c2c';ctx.font='bold 25px -apple-system,Arial';ctx.textAlign='right';ctx.fillText(g.format==='stroke_play'?`${gross[i]} gross`:g.format==='skins'?'':`${pts[i]} pts`,pad+tableWidth-18,y+38);ctx.textAlign='left';y+=72});
+ y+=12;const x0=pad;ctx.fillStyle='#123c2c';ctx.fillRect(x0,y,tableWidth,rowH);
+ const cols=[firstCol,parCol,siCol,...g.players.map(()=>playerCol)];let x=x0;const heads=['Hole','Par','SI',...g.players.map(p=>p.name)];ctx.fillStyle='#fff';ctx.font='bold 16px -apple-system,Arial';heads.forEach((h,i)=>{ctx.fillText(h,x+8,y+27);x+=cols[i]});y+=rowH;
+ g.holes.forEach((h,i)=>{ctx.fillStyle=i%2?'#ffffff':'#edf2ec';ctx.fillRect(x0,y,tableWidth,rowH);const vals=[String(i+1),String(h.par),String(h.si),...g.players.map((p,pi)=>{const v=h.scores[pi];if(v===null)return '—';if(g.format==='stroke_play')return String(v);const st=Math.floor(p.handicap/18)+(h.si<=p.handicap%18?1:0);const n=v-st;const pp=Math.max(0,2+h.par-n);return `${v} (${n}) · ${pp}p`})];x=x0;ctx.fillStyle='#17231d';ctx.font='16px -apple-system,Arial';vals.forEach((v,j)=>{ctx.fillText(v,x+8,y+27);x+=cols[j]});y+=rowH});
+ ctx.fillStyle='#123c2c';ctx.fillRect(x0,y,tableWidth,rowH+8);ctx.fillStyle='#fff';ctx.font='bold 17px -apple-system,Arial';ctx.fillText('TOTAL',x0+10,y+27);x=x0+firstCol+parCol+siCol;g.players.forEach((p,i)=>{const v=g.format==='stroke_play'?gross[i]:pts[i];ctx.fillText(`${v}${g.format==='stroke_play'?' gross':' pts'}`,x+8,y+27);x+=playerCol});
+ return new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+}
+async function shareLeaderboard(sourceGame){
+ try{const blob=await leaderboardPng(sourceGame);if(!blob){toast('Could not create leaderboard image');return}
+ const file=new File([blob],`Golf-Life-Leaderboard.png`,{type:'image/png'});
+ if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Golf Life leaderboard',text:'Golf Life leaderboard'});}
+ else{const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Golf-Life-Leaderboard.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Image saved. You can attach it in WhatsApp.');}
+ }catch(e){if(e.name!=='AbortError')toast('Sharing was not available. Please try again.')}
+}
+$('shareLeaderboardBtn').onclick=()=>{if(game)shareLeaderboard(game)};
+$('sharePastLeaderboardBtn').onclick=()=>{const g=readHistory().find(x=>x.id===pastGameId);if(g)shareLeaderboard(g)};
 $('continuePastBtn').onclick=()=>{if(!pastGameId)return;const saved=readHistory().find(g=>g.id===pastGameId);if(!saved){toast('Saved game not found');return}game=JSON.parse(JSON.stringify(saved));game.finished=false;holeIndex=Math.max(0,game.holes.findIndex(h=>!holeComplete(h)));saveCurrent();renderPlay();show('play');saveActiveSession();toast('Game loaded — you can continue scoring')};
 // Restore an in-progress round after an unexpected browser or iPhone reload.
 restoreActiveSession();
