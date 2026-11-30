@@ -41,7 +41,7 @@ button.secondary{background:#edf2ec;color:var(--green)}button.danger{background:
 .notice{font-size:12px;color:var(--muted);line-height:1.5}.empty{padding:18px;text-align:center;color:var(--muted);font-size:13px}
 .hole-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.course-hole-row{display:grid;grid-template-columns:70px 1fr 1fr;gap:10px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}.course-hole-row:first-child{border-top:0}.course-hole-row strong{font-size:14px}.course-hole-field label{margin:0 0 5px}.course-hole-field input{min-height:38px;text-align:center;padding:5px}.course-stepper{display:grid;grid-template-columns:34px 1fr 34px;gap:4px}.course-stepper button{min-height:38px;padding:3px;font-size:20px}.course-stepper input{min-width:0}.hole-setup{border:1px solid var(--line);border-radius:12px;padding:10px;background:#fcfdfa}.hole-setup strong{display:block;font-size:13px;margin-bottom:7px}.hole-setup input{min-height:36px;padding:6px;text-align:center}
 .stepper{display:grid;grid-template-columns:34px 1fr 34px;gap:4px;align-items:center}.stepper button{min-height:36px;padding:3px;font-size:20px}.stepper output{display:grid;place-items:center;min-height:36px;border:1px solid var(--line);border-radius:9px;font-weight:750}
-.history-item{padding:13px 0;border-top:1px solid var(--line);display:flex;gap:10px;align-items:center}.match-win{background:#e4f3e7!important;color:#155b2d!important;font-weight:850}.match-draw{background:#fff0d9!important;color:#895500!important;font-weight:850}.scorecell-main{font-weight:800}.scorecell-sub{display:block;font-size:10px;color:var(--muted);margin-top:3px}.score-total{font-weight:850;background:#f0f5ee}.library-actions{display:flex;gap:8px;flex-wrap:wrap}.library-actions button{flex:1}.history-item:first-child{border-top:0}.history-info{flex:1}.history-info strong{display:block}.history-info small{color:var(--muted);font-size:11px}
+.history-item{padding:13px 0;border-top:1px solid var(--line);display:flex;gap:10px;align-items:center}.match-win{background:#e4f3e7!important;color:#155b2d!important;font-weight:850}.match-draw{background:#fff0d9!important;color:#895500!important;font-weight:850}.skins-3{background:#dff2e3!important;color:#155b2d!important;font-weight:850}.skins-2{background:#fff2bf!important;color:#775600!important;font-weight:850}.skins-1{background:#f9dfdc!important;color:#9b2922!important;font-weight:850}.skins-split{background:#ffe5c2!important;color:#8a4b08!important;font-weight:850}.scorecell-main{font-weight:800}.scorecell-sub{display:block;font-size:10px;color:var(--muted);margin-top:3px}.score-total{font-weight:850;background:#f0f5ee}.library-actions{display:flex;gap:8px;flex-wrap:wrap}.library-actions button{flex:1}.history-item:first-child{border-top:0}.history-info{flex:1}.history-info strong{display:block}.history-info small{color:var(--muted);font-size:11px}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#17231d;color:white;padding:10px 15px;border-radius:99px;font-size:13px;opacity:0;pointer-events:none;transition:.2s;z-index:20}.toast.show{opacity:1}
 @media(min-width:600px){.home-actions{grid-template-columns:1fr 1fr}.hole-grid{grid-template-columns:repeat(6,1fr)}}
 @media(max-width:390px){.score-row{grid-template-columns:minmax(0,1fr) 64px 64px}.colhead{grid-template-columns:minmax(0,1fr) 64px 64px}}
@@ -298,9 +298,13 @@ function renderLeaderboard(){
  if(game.format==='singles_match'||game.format==='doubles_match')$('leaders').innerHTML=`<div style="font-size:22px;font-weight:850;color:var(--green);padding:12px 0">${esc(standingsText()||'All square')}</div>`+$('leaders').innerHTML;
  const isGrossOnly=game.format==='stroke_play';
  const match=game.format==='singles_match'||game.format==='doubles_match';
- const header='<thead><tr><th>Hole</th>'+game.players.map(p=>`<th>${esc(p.name)}${isGrossOnly?'':'<br>Gross / Pts'}</th>`).join('')+'</tr></thead>';
+ const header='<thead><tr><th>Hole</th><th>Par</th><th>SI</th>'+game.players.map(p=>`<th>${esc(p.name)}${isGrossOnly?'':'<br>Gross (Net) / Pts'}</th>`).join('')+'</tr></thead>';
  let body='<tbody>'+game.holes.map((h,i)=>{
   let marks=game.players.map(()=> '');
+  if(game.format==='skins'&&holeComplete(h)){
+   const awards=holeAward(h);
+   marks=awards.map(v=>v===3?'skins-3':v===2?'skins-2':v===1?'skins-1':(v===1.5||v===2.5)?'skins-split':'');
+  }
   if(match&&holeComplete(h)){
    const vals=game.players.map((p,pi)=>stableford(pi,h));
    if(game.format==='singles_match'){
@@ -311,7 +315,7 @@ function renderLeaderboard(){
     game.players.forEach((p,pi)=>{const best=p.team==='A'?bestA:bestB;if(bestA===bestB&&vals[pi]===best)marks[pi]='match-draw';else if(bestA!==bestB&&((p.team==='A'&&bestA>bestB)||(p.team==='B'&&bestB>bestA))&&vals[pi]===best)marks[pi]='match-win';});
    }
   }
-  return `<tr><td>${i+1}</td>${game.players.map((p,pi)=>{const gross=h.scores[pi],pts=gross===null?'—':stableford(pi,h);return `<td class="${marks[pi]}">${gross===null?'—':`<span class="scorecell-main">${gross}</span>${isGrossOnly?'':`<span class="scorecell-sub">${pts} pts</span>`}`}</td>`}).join('')}</tr>`;
+  return `<tr><td>${i+1}</td><td>${h.par}</td><td>${h.si}</td>${game.players.map((p,pi)=>{const gross=h.scores[pi],pts=gross===null?'—':stableford(pi,h),net=gross===null?null:gross-strokes(p,h);return `<td class="${marks[pi]}">${gross===null?'—':`<span class="scorecell-main">${gross}${isGrossOnly?'':` (${net})`}</span>${isGrossOnly?'':`<span class="scorecell-sub">${pts} pts</span>`}`}</td>`}).join('')}</tr>`;
  }).join('');
  const totalsRow=`<tr class="score-total"><td>Total</td>${game.players.map((p,pi)=>`<td>${isGrossOnly?grossTotals()[pi]:stablefordTotals()[pi]}${isGrossOnly?' gross':' pts'}</td>`).join('')}</tr>`;
  body+=totalsRow+'</tbody>';
