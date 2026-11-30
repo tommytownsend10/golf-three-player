@@ -123,7 +123,7 @@ button.secondary{background:#edf2ec;color:var(--green)}button.danger{background:
 <h2 id="pastTitle">Saved game</h2><p class="sub" id="pastMeta"></p>
 <div class="card"><div id="pastSummary"></div></div>
 <div class="card"><h3>Scorecard</h3><div style="overflow-x:auto"><table class="scorecard" id="pastTable"></table></div></div>
-<div class="btnrow"><button class="secondary" data-go="history">Back to previous games</button><button class="danger" id="deletePastBtn">Delete game</button></div>
+<div class="btnrow"><button id="continuePastBtn">Load game & continue</button></div><div class="btnrow"><button class="secondary" data-go="history">Back to previous games</button><button class="danger" id="deletePastBtn">Delete game</button></div>
 </section>
 </main>
 <div class="toast" id="toast"></div>
@@ -317,7 +317,7 @@ function renderLeaderboard(){
   }
   return `<tr><td>${i+1}</td><td>${h.par}</td><td>${h.si}</td>${game.players.map((p,pi)=>{const gross=h.scores[pi],pts=gross===null?'—':stableford(pi,h),net=gross===null?null:gross-strokes(p,h);return `<td class="${marks[pi]}">${gross===null?'—':`<span class="scorecell-main">${gross}${isGrossOnly?'':` (${net})`}</span>${isGrossOnly?'':`<span class="scorecell-sub">${pts} pts</span>`}`}</td>`}).join('')}</tr>`;
  }).join('');
- const totalsRow=`<tr class="score-total"><td>Total</td>${game.players.map((p,pi)=>`<td>${isGrossOnly?grossTotals()[pi]:stablefordTotals()[pi]}${isGrossOnly?' gross':' pts'}</td>`).join('')}</tr>`;
+ const totalsRow=`<tr class="score-total"><td colspan="3">Total</td>${game.players.map((p,pi)=>`<td>${isGrossOnly?grossTotals()[pi]:stablefordTotals()[pi]}${isGrossOnly?' gross':' pts'}</td>`).join('')}</tr>`;
  body+=totalsRow+'</tbody>';
  $('scoreTable').innerHTML=header+body;
 }
@@ -346,6 +346,7 @@ function openPast(id){
  $('pastTable').innerHTML='<thead><tr><th>Hole</th><th>Par</th>'+g.players.map(p=>`<th>${esc(p.name)}</th>`).join('')+'</tr></thead><tbody>'+g.holes.map((h,i)=>`<tr><td>${i+1}</td><td>${h.par}</td>${g.players.map((p,pi)=>`<td class="bold">${h.scores[pi]??'—'}</td>`).join('')}</tr>`).join('')+'</tbody>';
  show('pastGame');
 }
+$('continuePastBtn').onclick=()=>{if(!pastGameId)return;const saved=readHistory().find(g=>g.id===pastGameId);if(!saved){toast('Saved game not found');return}game=JSON.parse(JSON.stringify(saved));game.finished=false;holeIndex=Math.max(0,game.holes.findIndex(h=>!holeComplete(h)));saveCurrent();renderPlay();show('play');toast('Game loaded — you can continue scoring')};
 $('deletePastBtn').onclick=()=>{if(!pastGameId||!confirm('Delete this saved game from this iPhone?'))return;writeHistory(readHistory().filter(g=>g.id!==pastGameId));pastGameId=null;renderHistory();show('history');toast('Game deleted')};
 </script>
 </body>
