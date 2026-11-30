@@ -41,7 +41,7 @@ button.secondary{background:#edf2ec;color:var(--green)}button.danger{background:
 .notice{font-size:12px;color:var(--muted);line-height:1.5}.empty{padding:18px;text-align:center;color:var(--muted);font-size:13px}
 .hole-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.hole-setup{border:1px solid var(--line);border-radius:12px;padding:10px;background:#fcfdfa}.hole-setup strong{display:block;font-size:13px;margin-bottom:7px}.hole-setup input{min-height:36px;padding:6px;text-align:center}
 .stepper{display:grid;grid-template-columns:34px 1fr 34px;gap:4px;align-items:center}.stepper button{min-height:36px;padding:3px;font-size:20px}.stepper output{display:grid;place-items:center;min-height:36px;border:1px solid var(--line);border-radius:9px;font-weight:750}
-.history-item{padding:13px 0;border-top:1px solid var(--line);display:flex;gap:10px;align-items:center}.history-item:first-child{border-top:0}.history-info{flex:1}.history-info strong{display:block}.history-info small{color:var(--muted);font-size:11px}
+.history-item{padding:13px 0;border-top:1px solid var(--line);display:flex;gap:10px;align-items:center}.match-win{background:#e4f3e7!important;color:#155b2d!important;font-weight:850}.match-draw{background:#fff0d9!important;color:#895500!important;font-weight:850}.scorecell-main{font-weight:800}.scorecell-sub{display:block;font-size:10px;color:var(--muted);margin-top:3px}.score-total{font-weight:850;background:#f0f5ee}.library-actions{display:flex;gap:8px;flex-wrap:wrap}.library-actions button{flex:1}.history-item:first-child{border-top:0}.history-info{flex:1}.history-info strong{display:block}.history-info small{color:var(--muted);font-size:11px}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#17231d;color:white;padding:10px 15px;border-radius:99px;font-size:13px;opacity:0;pointer-events:none;transition:.2s;z-index:20}.toast.show{opacity:1}
 @media(min-width:600px){.home-actions{grid-template-columns:1fr 1fr}.hole-grid{grid-template-columns:repeat(6,1fr)}}
 @media(max-width:390px){.score-row{grid-template-columns:minmax(0,1fr) 64px 64px}.colhead{grid-template-columns:minmax(0,1fr) 64px 64px}}
@@ -54,11 +54,23 @@ button.secondary{background:#edf2ec;color:var(--green)}button.danger{background:
 <h2>Welcome to Golf Life</h2><p class="sub">Keep score, follow the leaderboard and look back at your rounds.</p>
 <div class="home-actions">
 <button class="home-action" id="newGameBtn">New Game <span>Set up a round →</span></button>
-<button class="home-action secondary" id="previousGamesBtn">Previous Games <span>View saved rounds →</span></button>
+<button class="home-action secondary" id="previousGamesBtn">Previous Games <span>View saved rounds →</span></button><button class="home-action secondary" id="playersLibraryBtn">Players <span>Manage saved players →</span></button><button class="home-action secondary" id="coursesLibraryBtn">Courses <span>Manage saved courses →</span></button>
 </div>
 <div class="card"><p class="notice">Games are saved on this iPhone. Everyone can enter their scores on the same device. No account or connection is needed.</p></div>
 </section>
 
+<section id="playersLibrary" class="screen">
+<h2>Players</h2><p class="sub">Save players here and reuse them when starting a game.</p>
+<div class="card"><h3>Add a player</h3><div class="grid2"><div><label for="libraryPlayerName">Player name</label><input id="libraryPlayerName" maxlength="30" placeholder="Player name"></div><div><label for="libraryPlayerHandicap">Handicap</label><input id="libraryPlayerHandicap" type="number" min="0" max="54" step="1" value="18"></div></div><div class="btnrow"><button id="addLibraryPlayerBtn">Add player</button></div></div>
+<div class="card"><h3>Saved players</h3><div id="libraryPlayersList"></div></div>
+<div class="btnrow"><button class="secondary" data-go="home">Back home</button></div>
+</section>
+<section id="coursesLibrary" class="screen">
+<h2>Courses</h2><p class="sub">Save courses with their pars and stroke indexes for future rounds.</p>
+<div class="card"><h3>Add a course</h3><label for="libraryCourseName">Course name</label><input id="libraryCourseName" maxlength="70" placeholder="Course name"><label for="libraryCourseHoles">Holes</label><select id="libraryCourseHoles"><option value="18">18 holes</option><option value="9">9 holes</option></select><div class="btnrow"><button id="addLibraryCourseBtn">Add course</button></div></div>
+<div class="card"><h3>Saved courses</h3><div id="libraryCoursesList"></div></div>
+<div class="btnrow"><button class="secondary" data-go="home">Back home</button></div>
+</section>
 <section id="formats" class="screen">
 <h2>Choose your game</h2><p class="sub">Select the format you want to play.</p>
 <div id="formatChoices"></div><div class="btnrow"><button class="secondary" data-go="home">Back</button></div>
@@ -68,8 +80,8 @@ button.secondary{background:#edf2ec;color:var(--green)}button.danger{background:
 <h2>Game setup</h2><p class="sub">Add your players, handicaps and course details.</p>
 <div class="card">
 <label for="gameName">Game name (optional)</label><input id="gameName" maxlength="50" placeholder="Weekend round">
-<label for="courseName">Course</label><input id="courseName" maxlength="70" placeholder="Course name">
-<label for="holeCount">Holes</label><select id="holeCount"><option value="18">18 holes</option><option value="9">9 holes</option></select>
+<label for="courseSelect">Choose saved course</label><select id="courseSelect"><option value="">Select a course</option></select>
+<input id="holeCount" type="hidden" value="18">
 <div id="playersSetup"></div>
 <div id="teamsSetup"></div>
 <div class="btnrow"><button class="secondary" data-go="formats">Back</button><button id="continueCourseBtn">Course setup</button></div>
@@ -113,6 +125,11 @@ button.secondary{background:#edf2ec;color:var(--green)}button.danger{background:
 <div class="toast" id="toast"></div>
 <script>
 const HISTORY_KEY='golf-life-games-v1';
+const PLAYERS_KEY='golf-life-players-v1';
+const COURSES_KEY='golf-life-courses-v1';
+const readStore=(key)=>{try{return JSON.parse(localStorage.getItem(key)||'[]')}catch(e){return[]}};
+const writeStore=(key,value)=>localStorage.setItem(key,JSON.stringify(value));
+let editingCourseId=null;
 const FORMATS={
  skins:{name:'Skins',desc:'Three players. Earn 3–2–1 points on each hole, with ties sharing the points.'},
  stableford:{name:'Stableford',desc:'Any number of players. Stableford points and gross scores.'},
@@ -131,26 +148,78 @@ function goBack(id){show(id)}
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.go)));
 $('newGameBtn').onclick=()=>show('formats');
 $('previousGamesBtn').onclick=()=>{renderHistory();show('history')};
+$('playersLibraryBtn').onclick=()=>{renderPlayersLibrary();show('playersLibrary')};
+$('coursesLibraryBtn').onclick=()=>{renderCoursesLibrary();show('coursesLibrary')};
+$('addLibraryPlayerBtn').onclick=()=>{
+ const name=$('libraryPlayerName').value.trim(), handicap=Number($('libraryPlayerHandicap').value);
+ if(!name){toast('Enter a player name');return}
+ if(!Number.isInteger(handicap)||handicap<0||handicap>54){toast('Handicap must be 0–54');return}
+ const list=readStore(PLAYERS_KEY);
+ if(list.some(p=>p.name.toLowerCase()===name.toLowerCase())){toast('That player is already saved');return}
+ list.push({id:'p'+Date.now()+Math.random().toString(16).slice(2),name,handicap});writeStore(PLAYERS_KEY,list);
+ $('libraryPlayerName').value='';renderPlayersLibrary();toast('Player saved');
+};
+$('addLibraryCourseBtn').onclick=()=>{
+ const name=$('libraryCourseName').value.trim(), count=Number($('libraryCourseHoles').value);
+ if(!name){toast('Enter a course name');return}
+ const list=readStore(COURSES_KEY);
+ if(list.some(c=>c.name.toLowerCase()===name.toLowerCase())){toast('That course is already saved');return}
+ list.push({id:'c'+Date.now()+Math.random().toString(16).slice(2),name,holes:Array.from({length:count},(_,i)=>({par:4,si:i+1}))});
+ writeStore(COURSES_KEY,list);$('libraryCourseName').value='';renderCoursesLibrary();toast('Course saved');
+};
+function renderPlayersLibrary(){
+ const list=readStore(PLAYERS_KEY);
+ $('libraryPlayersList').innerHTML=list.length?list.map(p=>`<div class="history-item"><div class="history-info"><strong>${esc(p.name)}</strong><small>Handicap ${p.handicap}</small></div><button class="secondary small" data-edit-player="${p.id}">Edit</button><button class="danger small" data-delete-player="${p.id}">Delete</button></div>`).join(''):'<div class="empty">No saved players yet.</div>';
+ document.querySelectorAll('[data-edit-player]').forEach(b=>b.onclick=()=>{const a=readStore(PLAYERS_KEY),p=a.find(x=>x.id===b.dataset.editPlayer);if(!p)return;const n=prompt('Player name',p.name);if(n===null)return;const h=prompt('Handicap (0–54)',p.handicap);if(h===null)return;const hc=Number(h);if(!n.trim()||!Number.isInteger(hc)||hc<0||hc>54){toast('Please enter valid details');return}p.name=n.trim();p.handicap=hc;writeStore(PLAYERS_KEY,a);renderPlayersLibrary()});
+ document.querySelectorAll('[data-delete-player]').forEach(b=>b.onclick=()=>{if(!confirm('Delete this saved player?'))return;writeStore(PLAYERS_KEY,readStore(PLAYERS_KEY).filter(p=>p.id!==b.dataset.deletePlayer));renderPlayersLibrary()});
+}
+function renderCoursesLibrary(){
+ const list=readStore(COURSES_KEY);
+ $('libraryCoursesList').innerHTML=list.length?list.map(c=>`<div class="history-item"><div class="history-info"><strong>${esc(c.name)}</strong><small>${c.holes.length} holes · Par ${c.holes.reduce((s,h)=>s+h.par,0)}</small></div><button class="secondary small" data-edit-course="${c.id}">Edit</button><button class="danger small" data-delete-course="${c.id}">Delete</button></div>`).join(''):'<div class="empty">No saved courses yet.</div>';
+ document.querySelectorAll('[data-edit-course]').forEach(b=>b.onclick=()=>editLibraryCourse(b.dataset.editCourse));
+ document.querySelectorAll('[data-delete-course]').forEach(b=>b.onclick=()=>{if(!confirm('Delete this saved course?'))return;writeStore(COURSES_KEY,readStore(COURSES_KEY).filter(c=>c.id!==b.dataset.deleteCourse));renderCoursesLibrary()});
+}
+function editLibraryCourse(id){
+ const list=readStore(COURSES_KEY),c=list.find(x=>x.id===id);if(!c)return;
+ const newName=prompt('Course name',c.name);if(newName===null)return;if(!newName.trim()){toast('Course name cannot be blank');return}
+ c.name=newName.trim();
+ for(let i=0;i<c.holes.length;i++){const par=prompt('Hole '+(i+1)+' par (3–6)',c.holes[i].par);if(par===null)return;const si=prompt('Hole '+(i+1)+' stroke index (1–'+c.holes.length+')',c.holes[i].si);if(si===null)return;const pn=Number(par),sn=Number(si);if(!Number.isInteger(pn)||pn<3||pn>6||!Number.isInteger(sn)||sn<1||sn>c.holes.length){toast('Invalid par or stroke index');return}c.holes[i]={par:pn,si:sn};}
+ writeStore(COURSES_KEY,list);renderCoursesLibrary();toast('Course updated');
+}
 $('formatChoices').innerHTML=Object.entries(FORMATS).map(([key,f])=>`<button class="home-action secondary" style="width:100%;margin:8px 0;text-align:left" data-format="${key}"><span style="font-size:16px;font-weight:750;opacity:1">${f.name}</span><span>${f.desc}</span></button>`).join('');
 document.querySelectorAll('[data-format]').forEach(b=>b.onclick=()=>beginSetup(b.dataset.format));
 function beginSetup(format){
  const count=format==='skins'?3:format==='singles_match'?2:format==='doubles_match'?4:2;
- game={id:'g'+Date.now(),format,players:Array.from({length:count},(_,i)=>({name:`Player ${i+1}`,handicap:18,team:format==='doubles_match'?(i<2?'A':'B'):null})),holes:[],course:'',gameName:'',createdAt:new Date().toISOString(),finished:false};
+ game={id:'g'+Date.now(),format,players:Array.from({length:count},(_,i)=>({name:'',handicap:18,libraryId:null,team:format==='doubles_match'?(i<2?'A':'B'):null})),holes:[],course:'',gameName:'',createdAt:new Date().toISOString(),finished:false};
  renderSetupPlayers();
  $('teamsSetup').innerHTML=format==='doubles_match'?'<p class="notice">Choose two players for Team A and two for Team B. You can change the pairings above.</p>':(format==='stableford'||format==='stroke_play'?'<p class="notice">Add as many players as you need for this format.</p>':'');
- $('gameName').value='';$('courseName').value='';$('holeCount').value='18';show('setup');
+ $('gameName').value='';$('courseSelect').innerHTML='<option value="">Select a course</option>'+readStore(COURSES_KEY).map(c=>`<option value="${c.id}">${esc(c.name)} (${c.holes.length} holes)</option>`).join('');$('holeCount').value='18';show('setup');
 }
 $('continueCourseBtn').onclick=()=>{
- const names=[...document.querySelectorAll('[data-pname]')],hcps=[...document.querySelectorAll('[data-phcp]')];
- for(let i=0;i<names.length;i++){const name=names[i].value.trim(),hcp=Number(hcps[i].value);if(!name){toast('Please enter every player name');return}if(!Number.isInteger(hcp)||hcp<0||hcp>54){toast('Handicaps must be whole numbers from 0 to 54');return}game.players[i].name=name;game.players[i].handicap=hcp;}
- if(game.format==='doubles_match'){document.querySelectorAll('[data-team]').forEach((el,i)=>game.players[i].team=el.value);if(game.players.filter(p=>p.team==='A').length!==2||game.players.filter(p=>p.team==='B').length!==2){toast('Each team must have two players');return}}
- game.gameName=$('gameName').value.trim();game.course=$('courseName').value.trim();game.holeCount=Number($('holeCount').value);game.holes=Array.from({length:game.holeCount},(_,i)=>({par:4,si:i+1,scores:game.players.map(()=>null)}));renderCourseSetup();show('courseSetup');
+ const selects=[...document.querySelectorAll('[data-player-select]')],hcps=[...document.querySelectorAll('[data-phcp]')];
+ const savedPlayers=readStore(PLAYERS_KEY);
+ for(let i=0;i<selects.length;i++){
+  const person=savedPlayers.find(x=>x.id===selects[i].value),hcp=Number(hcps[i].value);
+  if(!person){toast('Select a saved player for every player slot');return}
+  if(!Number.isInteger(hcp)||hcp<0||hcp>54){toast('Handicaps must be whole numbers from 0 to 54');return}
+  game.players[i].libraryId=person.id;game.players[i].name=person.name;game.players[i].handicap=hcp;
+ }
+ if(game.format==='doubles_match'){
+  document.querySelectorAll('[data-team]').forEach((el,i)=>game.players[i].team=el.value);
+  if(game.players.filter(p=>p.team==='A').length!==2||game.players.filter(p=>p.team==='B').length!==2){toast('Each team must have two players');return}
+ }
+ const selectedCourse=readStore(COURSES_KEY).find(c=>c.id===$('courseSelect').value);
+ if(!selectedCourse){toast('Select a saved course');return}
+ game.gameName=$('gameName').value.trim();game.course=selectedCourse.name;game.courseId=selectedCourse.id;
+ game.holeCount=selectedCourse.holes.length;game.holes=selectedCourse.holes.map(h=>({par:h.par,si:h.si,scores:game.players.map(()=>null)}));
+ renderCourseSetup();show('courseSetup');
 };
 function renderSetupPlayers(){
- const canAdd=game.format==='stableford'||game.format==='stroke_play';
- $('playersSetup').innerHTML='<h3 style="margin-top:18px">Players</h3>'+game.players.map((p,i)=>`<div class="player-card"><div class="grid2"><div><label>Player ${i+1} name</label><input data-pname="${i}" value="${esc(p.name)}" maxlength="30"></div><div><label>Handicap</label><input data-phcp="${i}" type="number" min="0" max="54" step="1" value="${p.handicap}"></div></div>${game.format==='doubles_match'?`<label>Team</label><select data-team="${i}"><option value="A" ${p.team==='A'?'selected':''}>Team A</option><option value="B" ${p.team==='B'?'selected':''}>Team B</option></select>`:''}</div>`).join('')+(canAdd?`<div class="btnrow"><button type="button" class="secondary" id="addPlayerBtn">Add player</button><button type="button" class="secondary" id="removePlayerBtn" ${game.players.length<=2?'disabled':''}>Remove last player</button></div>`:'');
+ const canAdd=game.format==='stableford'||game.format==='stroke_play',saved=readStore(PLAYERS_KEY);
+ $('playersSetup').innerHTML='<h3 style="margin-top:18px">Players</h3>'+game.players.map((p,i)=>`<div class="player-card"><label>Player ${i+1} — choose saved player</label><select data-player-select="${i}"><option value="">Select a player</option>${saved.map(x=>`<option value="${x.id}" ${p.libraryId===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select><label>Handicap (editable for this game)</label><input data-phcp="${i}" type="number" min="0" max="54" step="1" value="${p.handicap}">${game.format==='doubles_match'?`<label>Team</label><select data-team="${i}"><option value="A" ${p.team==='A'?'selected':''}>Team A</option><option value="B" ${p.team==='B'?'selected':''}>Team B</option></select>`:''}</div>`).join('')+(canAdd?`<div class="btnrow"><button type="button" class="secondary" id="addPlayerBtn">Add player slot</button><button type="button" class="secondary" id="removePlayerBtn" ${game.players.length<=2?'disabled':''}>Remove last player</button></div>`:'');
+ document.querySelectorAll('[data-player-select]').forEach(el=>el.onchange=()=>{const i=+el.dataset.playerSelect,person=saved.find(x=>x.id===el.value);if(!person){game.players[i].libraryId=null;game.players[i].name='';return}if(game.players.some((x,j)=>j!==i&&x.libraryId===person.id)){toast('Select each saved player only once');el.value='';return}game.players[i].libraryId=person.id;game.players[i].name=person.name;game.players[i].handicap=person.handicap;const hc=document.querySelector(`[data-phcp="${i}"]`);if(hc)hc.value=person.handicap;});
  if(canAdd){
-  $('addPlayerBtn').onclick=()=>{if(game.players.length>=12){toast('Maximum 12 players');return}game.players.push({name:`Player ${game.players.length+1}`,handicap:18,team:null});renderSetupPlayers()};
+  $('addPlayerBtn').onclick=()=>{if(game.players.length>=12){toast('Maximum 12 players');return}game.players.push({name:'',handicap:18,team:null});renderSetupPlayers()};
   $('removePlayerBtn').onclick=()=>{if(game.players.length>2){game.players.pop();renderSetupPlayers()}};
  }
 }
@@ -215,8 +284,25 @@ function renderLeaderboard(){
  $('leaderHeading').textContent=heading;$('leaderSub').textContent=sub;
  $('leaders').innerHTML=order.map((x,r)=>`<div class="leader"><div class="rank">${['🥇','🥈','🥉','4'][r]||r+1}</div><div class="leader-info"><div class="leader-name">${esc(x.p.name)}${x.p.team?` · Team ${x.p.team}`:''}</div><div class="leader-handicap">Handicap ${x.p.handicap} · ${x.p.team?'Pairing '+x.p.team:' '}</div></div><div class="total">${game.format==='stroke_play'?x.gross:game.format==='stableford'?x.stable.toFixed(1):game.format==='skins'?x.skins.toFixed(1):'—'} <small>${game.format==='stroke_play'?'GROSS':game.format==='stableford'?'PTS':game.format==='skins'?'SKINS':''}</small></div></div>`).join('');
  if(game.format==='singles_match'||game.format==='doubles_match')$('leaders').innerHTML=`<div style="font-size:22px;font-weight:850;color:var(--green);padding:12px 0">${esc(standingsText()||'All square')}</div>`+$('leaders').innerHTML;
- let header='<thead><tr><th>Hole</th>'+game.players.map(p=>`<th>${esc(p.name)}</th>`).join('')+'</tr></thead>';
- let body='<tbody>'+game.holes.map((h,i)=>`<tr><td>${i+1}</td>${game.players.map((p,pi)=>`<td class="bold">${h.scores[pi]??'—'}</td>`).join('')}</tr>`).join('')+'</tbody>';
+ const isGrossOnly=game.format==='stroke_play';
+ const match=game.format==='singles_match'||game.format==='doubles_match';
+ const header='<thead><tr><th>Hole</th>'+game.players.map(p=>`<th>${esc(p.name)}${isGrossOnly?'':'<br>Gross / Pts'}</th>`).join('')+'</tr></thead>';
+ let body='<tbody>'+game.holes.map((h,i)=>{
+  let marks=game.players.map(()=> '');
+  if(match&&holeComplete(h)){
+   const vals=game.players.map((p,pi)=>stableford(pi,h));
+   if(game.format==='singles_match'){
+    if(vals[0]===vals[1])marks=['match-draw','match-draw'];
+    else marks[vals[0]>vals[1]?0:1]='match-win';
+   }else{
+    const a=game.players.map((p,pi)=>p.team==='A'?vals[pi]:null),b=game.players.map((p,pi)=>p.team==='B'?vals[pi]:null),bestA=Math.max(...a.filter(v=>v!==null)),bestB=Math.max(...b.filter(v=>v!==null));
+    game.players.forEach((p,pi)=>{const best=p.team==='A'?bestA:bestB;if(bestA===bestB&&vals[pi]===best)marks[pi]='match-draw';else if(bestA!==bestB&&((p.team==='A'&&bestA>bestB)||(p.team==='B'&&bestB>bestA))&&vals[pi]===best)marks[pi]='match-win';});
+   }
+  }
+  return `<tr><td>${i+1}</td>${game.players.map((p,pi)=>{const gross=h.scores[pi],pts=gross===null?'—':stableford(pi,h);return `<td class="${marks[pi]}">${gross===null?'—':`<span class="scorecell-main">${gross}</span>${isGrossOnly?'':`<span class="scorecell-sub">${pts} pts</span>`}`}</td>`}).join('')}</tr>`;
+ }).join('');
+ const totalsRow=`<tr class="score-total"><td>Total</td>${game.players.map((p,pi)=>`<td>${isGrossOnly?grossTotals()[pi]:stablefordTotals()[pi]}${isGrossOnly?' gross':' pts'}</td>`).join('')}</tr>`;
+ body+=totalsRow+'</tbody>';
  $('scoreTable').innerHTML=header+body;
 }
 $('leaderboardBtn').onclick=()=>{renderLeaderboard();show('leaderboard')};$('backToPlayBtn').onclick=()=>{renderPlay();show('play')};
